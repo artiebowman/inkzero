@@ -43,3 +43,16 @@ __pycache__/
 *.app
 crashlytics-build.properties
 
+# Study board-state media (video and caption files stay local)
+docs/study/board_states/transcripts/*
+!docs/study/board_states/transcripts/.gitkeep
+docs/study/board_states/clips/*
+!docs/study/board_states/clips/.gitkeep
+
+# Unity (editor temp folder and generated solution file)
+**/.utmp/
+*.slnx
+
+# Meta XR dev tool settings (machine-specific, holds a local token)
+**/DevAgentSettings.asset
+**/DevAgentSettings.asset.meta
