@@ -20,7 +20,7 @@ MonoBehaviour:
   telemetryProjectGuid: dd51dfdb-df9b-48d0-9ca9-40f4b0479403
   bodyTrackingFidelity: 1
   bodyTrackingJointSet: 0
-  allowVisibilityMesh: 0
+  allowVisibilityMesh: 1
   QuestVisibilityMeshOverriden: 0
   fovSimulationEnabled: 0
   fovSimulationDrawDesignAreaGuideline: 1

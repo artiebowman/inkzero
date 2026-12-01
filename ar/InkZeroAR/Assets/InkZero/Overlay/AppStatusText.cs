@@ -1,0 +1,57 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+
+namespace InkZero.Overlay
+{
+    /// <summary>
+    /// The status text is a small text panel that follows the player's head.
+    /// </summary>
+    public class AppStatusText : MonoBehaviour
+    {
+        [Header("Links")]
+        [SerializeField] private TextMeshProUGUI _textComponent;
+
+        [Header("Layout")]
+        // The Inspector can't set the limit below 1, so the panel always keeps at least one line.
+        [Min(1)]
+        [SerializeField] private int _maximumLines = 6;
+
+        // The list is made here, not in Awake or Start, so the list is ready
+        // if another script's Awake sends a line first.
+        private List<string> _linesShown = new List<string>();
+
+        /// <summary>
+        /// Adds one line of text to the bottom of the panel.
+        /// </summary>
+        public void ShowStatusLine(string line)
+        {
+            // 1. If the text component isn't linked, write a message to the log and stop.
+            if (_textComponent == null)
+            {
+                Debug.LogError("AppStatusText: the text component isn't linked.");
+                return;
+            }
+
+            // 2. If the line is empty, stop, with no log line, since there's nothing to show.
+            if (string.IsNullOrEmpty(line))
+            {
+                return;
+            }
+
+            // 3. Add the line at the bottom.
+            _linesShown.Add(line);
+
+            // 4. While there are more lines than it keeps, drop the oldest.
+            // The loop is a while, not an if, so the list shrinks to the limit
+            // when the limit is lowered while the app runs.
+            while (_linesShown.Count > _maximumLines)
+            {
+                _linesShown.RemoveAt(0);
+            }
+
+            // 5. Show the lines.
+            _textComponent.text = string.Join("\n", _linesShown);
+        }
+    }
+}
