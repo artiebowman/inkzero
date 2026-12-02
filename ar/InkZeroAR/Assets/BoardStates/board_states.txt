@@ -1,0 +1,81 @@
+# InkZero AR board-state file.
+# One line per thing. The first word says the kind of line, and a bar splits the parts.
+
+# The 20 mat positions: name | area | mm across | mm down, from the sheet's top-left (trim) corner.
+# Numbers from make_mat_sheets.py.
+position play-1 | PlayArea | 20 | 33
+position play-2 | PlayArea | 123 | 33
+position play-3 | PlayArea | 226 | 33
+position play-4 | PlayArea | 329 | 33
+position play-5 | PlayArea | 20 | 150
+position play-6 | PlayArea | 123 | 150
+position play-7 | PlayArea | 226 | 150
+position play-8 | PlayArea | 329 | 150
+position inkwell-1 | InkwellArea | 26 | 255
+position inkwell-2 | InkwellArea | 61 | 255
+position inkwell-3 | InkwellArea | 96 | 255
+position inkwell-4 | InkwellArea | 131 | 255
+position inkwell-5 | InkwellArea | 166 | 255
+position inkwell-6 | InkwellArea | 201 | 255
+position inkwell-7 | InkwellArea | 236 | 255
+position inkwell-8 | InkwellArea | 271 | 255
+position inkwell-9 | InkwellArea | 306 | 255
+position inkwell-10 | InkwellArea | 341 | 255
+position deck | DeckArea | 498 | 24
+position discard | DiscardArea | 498 | 135
+
+# State 0: the calibration state. Made up for testing. Not from a real game.
+state 0
+hand 4
+lore 12
+
+# The deck list: name | copies | type | ink cost
+deck Darkwing Duck - Crime Fighter | 4 | Character | 1
+deck Flynn Rider - Spectral Scoundrel | 2 | Character | 1
+deck Tod - All Alone | 4 | Character | 1
+deck Launchpad - Trusty Sidekick | 4 | Character | 2
+deck Ursula - Deceiver | 4 | Character | 2
+deck White Rabbit - Late Again | 4 | Character | 2
+deck Angela - Night Warrior | 4 | Character | 3
+deck Mushu - Stealthy Dragon | 4 | Character | 3
+deck The Huntsman - On the Queen's Orders | 3 | Character | 3
+deck Vixey - Forest Friend | 4 | Character | 3
+deck Angel - Experiment 624 | 4 | Character | 4
+deck Elinor - Renowned Diplomat | 4 | Character | 4
+deck Broadway - Sturdy and Strong | 4 | Character | 5
+deck You Broke My Smolder | 1 | Action | 1
+deck Strength of a Raging Fire | 4 | Song | 3
+deck He Hurled His Thunderbolt | 2 | Song | 4
+deck Retro Evolution Device | 2 | Item | 3
+deck Darkwing Tower - Icy Headquarters | 2 | Location | 4
+
+# One line for each copy that has been seen: name | zone | position (if it is on the mat)
+copy Darkwing Duck - Crime Fighter | Inkwell | inkwell-4
+copy Darkwing Duck - Crime Fighter | InPlay | play-2
+copy Darkwing Duck - Crime Fighter | InPlay | play-6
+copy Flynn Rider - Spectral Scoundrel | InPlay | play-3
+copy Tod - All Alone | Inkwell | inkwell-2
+copy Tod - All Alone | Discard | discard
+copy Launchpad - Trusty Sidekick | Hand
+copy Launchpad - Trusty Sidekick | InPlay | play-5
+copy Ursula - Deceiver | Inkwell | inkwell-1
+copy Ursula - Deceiver | Inkwell | inkwell-5
+copy White Rabbit - Late Again | Inkwell | inkwell-6
+copy White Rabbit - Late Again | Deck
+copy Angela - Night Warrior | Inkwell | inkwell-3
+copy The Huntsman - On the Queen's Orders | Inkwell | inkwell-7
+copy Vixey - Forest Friend | Discard | discard
+copy Angel - Experiment 624 | Discard | discard
+copy Angel - Experiment 624 | InPlay | play-8
+copy Elinor - Renowned Diplomat | Inkwell | inkwell-8
+copy Elinor - Renowned Diplomat | Hand
+copy Broadway - Sturdy and Strong | InPlay | play-4
+copy You Broke My Smolder | Discard | discard
+copy Strength of a Raging Fire | Inkwell | inkwell-9
+copy Strength of a Raging Fire | Discard | discard
+copy He Hurled His Thunderbolt | Inkwell | inkwell-10
+copy Retro Evolution Device | InPlay | play-1
+copy Darkwing Tower - Icy Headquarters | InPlay | play-7
+
+# The face-down card under Flynn Rider, from his Boost
+unknown play-3

@@ -13,7 +13,7 @@ namespace InkZero.Overlay
         [SerializeField] private TextMeshProUGUI _textComponent;
 
         [Header("Layout")]
-        // The Inspector can't set the limit below 1, so the panel always keeps at least one line.
+        // The Inspector can't set the limit below 1, so the panel keeps at least one line.
         [Min(1)]
         [SerializeField] private int _maximumLines = 6;
 
@@ -42,7 +42,7 @@ namespace InkZero.Overlay
             // 3. Add the line at the bottom.
             _linesShown.Add(line);
 
-            // 4. While there are more lines than it keeps, drop the oldest.
+            // 4. While there are more lines than the panel keeps, drop the oldest.
             // The loop is a while, not an if, so the list shrinks to the limit
             // when the limit is lowered while the app runs.
             while (_linesShown.Count > _maximumLines)

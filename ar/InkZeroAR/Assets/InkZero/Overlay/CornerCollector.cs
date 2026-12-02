@@ -8,7 +8,7 @@ namespace InkZero.Overlay
     /// </summary>
     public class CornerCollector : MonoBehaviour
     {
-        // The index tip bone's Id name in the OpenXR hand skeleton, from Meta's OVRSkeleton.BoneId.
+        // The index tip bone's Id name in the OpenXR hand skeleton. The name comes from Meta's OVRSkeleton.BoneId.
         private const OVRSkeleton.BoneId IndexTipBoneId = OVRSkeleton.BoneId.XRHand_IndexTip;
 
         [Header("Links")]
@@ -21,7 +21,8 @@ namespace InkZero.Overlay
         // The Inspector can't set this below 1 mm, so a typed 0 can't switch the same-point check off.
         [Min(1f)]
         [SerializeField] private float _samePointDistanceMillimeters = 50f;
-        // The Inspector can't set this below 0.01 seconds, so a typed 0 can't leave no points to average.
+        // The Inspector can't set this below 0.01 seconds, so a typed 0 can't leave the list of recent points
+        // empty.
         [Min(0.01f)]
         [SerializeField] private float _fingertipAveragingSeconds = 0.2f;
 
@@ -31,8 +32,9 @@ namespace InkZero.Overlay
         private bool _isPinchReleased;
 
         /// <summary>
-        /// Checks that its four links are set, then writes one CORNER SETTINGS line to the log.
+        /// Gets the corner collector ready when the app opens.
         /// </summary>
+        // Start checks the four links and writes the CORNER SETTINGS line to the log.
         private void Start()
         {
             // 1. Check each link under "Links".
@@ -62,13 +64,14 @@ namespace InkZero.Overlay
         }
 
         /// <summary>
-        /// Watches the hand, and when a new pinch is detected, works out the pinched point.
+        /// Watches the hand for a new pinch.
         /// </summary>
+        // On a new pinch, the pinched point is the average of the recent fingertip points.
         private void Update()
         {
             // 1. If any of the four links is empty, or placing the corner markers isn't started
             // in OverlayDrawer, stop.
-            // No log line, since Update runs every frame. Start has already named an empty link.
+            // No log line, since Update runs each frame. Start has already named an empty link.
             if (_overlayDrawer == null || _appStatusText == null || _pinchHand == null || _pinchHandSkeleton == null)
             {
                 return;
@@ -81,7 +84,7 @@ namespace InkZero.Overlay
 
             // 2. If the hand's tracking confidence isn't high, or a system gesture is under way,
             // skip this frame and stop.
-            // No log line, since Update runs every frame.
+            // No log line, since Update runs each frame.
             if (!_pinchHand.IsDataHighConfidence || _pinchHand.IsSystemGestureInProgress)
             {
                 return;
@@ -89,7 +92,7 @@ namespace InkZero.Overlay
 
             // 3. If the skeleton isn't initialized or its data isn't valid (IsInitialized, IsDataValid),
             // skip this frame and stop.
-            // No log line, since Update runs every frame.
+            // No log line, since Update runs each frame.
             if (!_pinchHandSkeleton.IsInitialized || !_pinchHandSkeleton.IsDataValid)
             {
                 return;
@@ -112,7 +115,7 @@ namespace InkZero.Overlay
                 }
 
                 // If no bone has that Id, write a message to the log, switch the corner collector off, and stop.
-                // Without this, the corner would land at the room's zero point with no message.
+                // Without this check, the corner would land at the room's zero point with no message.
                 if (!isTipFound)
                 {
                     // The name is typed out, since several bones share this Id number and C# could print another bone's name.
@@ -124,7 +127,7 @@ namespace InkZero.Overlay
             else
             {
                 // 4b. Otherwise: write a message to the log that names the Hand Skeleton Version setting, switch the corner collector off, and stop.
-                // Switching the script off stops Update, so the message shows only once.
+                // Switching the script off stops Update, so the message shows one time.
                 Debug.LogError("CornerCollector: the hand skeleton isn't the OpenXR Hand Skeleton. "
                     + "Set the Hand Skeleton Version on OVRManager to OpenXR Hand Skeleton.");
                 enabled = false;
@@ -141,7 +144,7 @@ namespace InkZero.Overlay
                 // 5b. Add the tip point and the time to the recent points.
                 _recentFingertipPoints.Add((tipPoint, Time.time));
 
-                // 5c. Drop any points older than the averaging time.
+                // 5c. Drop points older than the averaging time.
                 while (_recentFingertipPoints.Count > 0
                     && Time.time - _recentFingertipPoints[0].time > _fingertipAveragingSeconds)
                 {
@@ -149,12 +152,12 @@ namespace InkZero.Overlay
                 }
 
                 // 5d. Stop.
-                // No log line, since Update runs every frame.
+                // No log line, since Update runs each frame.
                 return;
             }
 
             // 6. If the pinch hasn't been let go since the last corner, stop.
-            // One pinch gives one corner. No log line, since this repeats every frame while the pinch is held.
+            // One pinch gives one corner. No log line, since the check repeats each frame while the pinch is held.
             if (!_isPinchReleased)
             {
                 return;
@@ -163,22 +166,21 @@ namespace InkZero.Overlay
             // 7. Mark the pinch as not let go.
             _isPinchReleased = false;
 
-            // 8. Drop any recent tip points older than the averaging time.
+            // 8. Drop recent tip points older than the averaging time.
             while (_recentFingertipPoints.Count > 0
                 && Time.time - _recentFingertipPoints[0].time > _fingertipAveragingSeconds)
             {
                 _recentFingertipPoints.RemoveAt(0);
             }
 
-            // 9. If none are left, write a message to the log and stop.
+            // 9. If no recent tip points are left, write a message to the log and stop.
             if (_recentFingertipPoints.Count == 0)
             {
                 Debug.LogError("CornerCollector: pinch ignored, since no recent tip points were kept.");
                 return;
             }
 
-            // 10. Average them.
-            // The kept points are all from just before the pinch was detected.
+            // 10. Average the recent tip points. The kept points are from just before the pinch was detected.
             Vector3 sumOfPoints = Vector3.zero;
             for (int pointIndex = 0; pointIndex < _recentFingertipPoints.Count; pointIndex++)
             {
@@ -214,7 +216,7 @@ namespace InkZero.Overlay
         {
             // 1. If the point is within _samePointDistanceMillimeters of a corner already taken for this pin,
             // corner number K (the setting is in millimeters and Unity's distances are in meters,
-            // so divide it by 1000 first):
+            // so divide the setting by 1000 first):
             float samePointDistanceMeters = _samePointDistanceMillimeters / 1000f;
             for (int cornerIndex = 0; cornerIndex < _cornersSoFar.Count; cornerIndex++)
             {

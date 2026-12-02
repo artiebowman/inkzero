@@ -452,6 +452,51 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 9130755203635012690, guid: 65a5163500a33494b81c899537ff5d9f, type: 3}
   m_PrefabInstance: {fileID: 9031559869810432900}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &405522935
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 405522936}
+  - component: {fileID: 405522937}
+  m_Layer: 0
+  m_Name: LaptopCommandTest
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &405522936
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 405522935}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1681798930}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &405522937
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 405522935}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfc59fda4ea7a4b83acd4ab7d82b1189, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InkZero.Perception.BoardStates.LaptopCommandTest
+  _laptopController: {fileID: 802946667}
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -807,7 +852,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f7ce9aec7872748248e886f3cc842f51, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InkZero.Perception.BoardStates.LaptopController
+  _gameState: {fileID: 1377356563}
+  _countingEngine: {fileID: 2134252753}
   _overlayDrawer: {fileID: 211380113}
+  _appStatusText: {fileID: 174265722}
   _holdSeconds: 1
 --- !u!1 &816245769
 GameObject:
@@ -1271,6 +1319,50 @@ Transform:
   - {fileID: 635563891}
   m_Father: {fileID: 1384466547}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1377356561
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1377356562}
+  - component: {fileID: 1377356563}
+  m_Layer: 0
+  m_Name: GameState
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1377356562
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1377356561}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1681798930}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1377356563
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1377356561}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a622d6e00aa240debbb0272e392a7da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InkZero.GameData.GameState
 --- !u!1 &1384466546
 GameObject:
   m_ObjectHideFlags: 0
@@ -1962,6 +2054,10 @@ Transform:
   - {fileID: 211380114}
   - {fileID: 850682638}
   - {fileID: 802946666}
+  - {fileID: 1377356562}
+  - {fileID: 2134252752}
+  - {fileID: 1888544257}
+  - {fileID: 405522936}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1712059735
@@ -2123,6 +2219,53 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1384466547}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1888544256
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1888544257}
+  - component: {fileID: 1888544258}
+  m_Layer: 0
+  m_Name: BoardStateLoader
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1888544257
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1888544256}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1681798930}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1888544258
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1888544256}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 308953ea8e56d48a9b60d17c60e6dbee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InkZero.Perception.BoardStates.BoardStateLoader
+  _boardStateFile: {fileID: 4900000, guid: d6362d0cc687545ed969a9ee60191f2e, type: 3}
+  _gameState: {fileID: 1377356563}
+  _appStatusText: {fileID: 174265722}
 --- !u!1 &1950145325
 GameObject:
   m_ObjectHideFlags: 0
@@ -2154,6 +2297,50 @@ Transform:
   m_Children: []
   m_Father: {fileID: 40547805}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2134252751
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2134252752}
+  - component: {fileID: 2134252753}
+  m_Layer: 0
+  m_Name: CountingEngine
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2134252752
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2134252751}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1681798930}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2134252753
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2134252751}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac8fc4b1b939b4326bb4f7bd5a9e504d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InkZero.Engine.Counting.CountingEngine
 --- !u!1001 &9031559869810432900
 PrefabInstance:
   m_ObjectHideFlags: 0

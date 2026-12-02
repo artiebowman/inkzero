@@ -9,7 +9,7 @@ namespace InkZero.Overlay
     public class OverlayDrawer : MonoBehaviour
     {
         // Whether placing the corner markers has started.
-        // Any script can read it. Only ResetMatCorners starts it, and only PinMat ends it.
+        // Other scripts can read isPinning. ResetMatCorners turns isPinning on, and PinMat turns isPinning off.
         public bool isPinning { get; private set; }
 
         // Each marker's center sits this many millimeters in from both edges.
@@ -43,7 +43,7 @@ namespace InkZero.Overlay
         [SerializeField] private AppStatusText _appStatusText;
 
         // The four corner markers, at their average height. No code reads this list.
-        // The list is kept for a corner pin, not built, which would use all four corners.
+        // The list is kept for a corner pin, not built, which would use the four corners.
         private List<Vector3> _matCorners = new List<Vector3>();
         private bool _isMatAnchored;
         private Vector3 _matOrigin;
@@ -59,8 +59,9 @@ namespace InkZero.Overlay
         private int _pinCount;
 
         /// <summary>
-        /// Checks that its two links and its two prefab slots are set, then writes one SETTINGS line to the log.
+        /// Gets the overlay drawer ready when the app opens.
         /// </summary>
+        // Start checks the two links and the two prefab slots, and writes the SETTINGS line to the log.
         private void Start()
         {
             // 1. Check each link under "Links".
@@ -100,8 +101,9 @@ namespace InkZero.Overlay
         }
 
         /// <summary>
-        /// Clears the corner markers and the drawing, then waits for four new markers.
+        /// Clears the corner markers and the drawing.
         /// </summary>
+        // OverlayDrawer then waits for four new markers.
         public void ResetMatCorners()
         {
             // 1. If the corner collector or the status text isn't linked, write a message to the log and stop.
@@ -116,7 +118,7 @@ namespace InkZero.Overlay
             _matCorners.Clear();
             _collectedCorners.Clear();
 
-            // 3. Clear everything drawn last time.
+            // 3. Clear the objects drawn last time.
             foreach (GameObject drawnObject in _drawnObjects)
             {
                 Destroy(drawnObject);
@@ -144,7 +146,7 @@ namespace InkZero.Overlay
             _cornerCollector.ClearCorners();
 
             // 8. Mark placing the corner markers as started.
-            // The function finishes at once. The corner collector reads isPinning every frame.
+            // The function finishes at once. The corner collector reads isPinning each frame.
             isPinning = true;
 
             // 9. Tell AppStatusText to run ShowStatusLine with "Pinch marker 1 of 4."
@@ -181,10 +183,10 @@ namespace InkZero.Overlay
             }
 
             // 3. Keep a copy of the four corners as pinched, in _collectedCorners, for the corner spheres.
-            // It's a copy, so the corner collector emptying its list can't change it.
+            // It's a copy, so the corner collector emptying its list can't change _collectedCorners.
             _collectedCorners = new List<Vector3>(corners);
 
-            // 4. Measure the three distances on them: marker 1 to 2, 1 to 4 and 1 to 3 (the diagonal).
+            // 4. Measure the three distances on the corners: marker 1 to 2, 1 to 4 and 1 to 3 (the diagonal).
             // Unity measures in meters, so times 1000 gives millimeters.
             float longEdgeBefore = Vector3.Distance(corners[0], corners[1]) * 1000f;
             float shortEdgeBefore = Vector3.Distance(corners[0], corners[3]) * 1000f;
@@ -213,7 +215,7 @@ namespace InkZero.Overlay
             Debug.Log(longEdgeLine + " | " + shortEdgeLine + " | " + diagonalLine);
 
             // 8. Accept the corners.
-            // Every set of four corners is accepted for now, whatever its spacing.
+            // For now, the four corners are accepted whatever their spacing.
 
             // 9. Store the corners at their average height in _matCorners.
             _matCorners = cornersAtAverageHeight;
@@ -221,7 +223,7 @@ namespace InkZero.Overlay
             // 10. Take marker 1 as the origin.
             _matOrigin = cornersAtAverageHeight[0];
 
-            // 11. Work out the two edge directions from the corners at their average height:
+            // 11. Find the two edge directions from the corners at their average height:
             // 11a. The long edge runs from marker 1 toward marker 2, made one meter long.
             _longEdgeDirection = (cornersAtAverageHeight[1] - cornersAtAverageHeight[0]).normalized;
 
@@ -259,7 +261,7 @@ namespace InkZero.Overlay
 
             // 17. Write the CORNERS log line.
             // In the format, the part before the ; is for positive numbers and the part after is for negative ones,
-            // so every height shows its + or - sign.
+            // so each height shows its + or - sign.
             // The angle is between the long edge and the line to the pinched marker 4, since the mat itself is drawn square.
             float edgeAngleDegrees = Vector3.Angle(_longEdgeDirection, pinchedShortEdgeDirection);
             string heights = "";
@@ -374,7 +376,7 @@ namespace InkZero.Overlay
                 + " | slides " + _slidePressCount + " | turns " + _turnPressCount);
 
             // 6. Run DrawSpheresAndMarks again.
-            // The corner spheres are drawn again in the same places. Only the marker marks move.
+            // The corner spheres are drawn again in the same places. The marker marks are the ones that move.
             DrawSpheresAndMarks();
 
             // 7. If rows and counts are kept from the last DrawOverlay, run DrawOverlay with them,
@@ -397,21 +399,21 @@ namespace InkZero.Overlay
                 return corners;
             }
 
-            // 2. Work out the average of the four heights (Unity's y).
+            // 2. Find the average of the four heights (Unity's y).
             float averageHeight = (corners[0].y + corners[1].y + corners[2].y + corners[3].y) / 4f;
 
             // 3. For each corner:
             List<Vector3> cornersAtAverageHeight = new List<Vector3>();
             foreach (Vector3 corner in corners)
             {
-                // 3a. Note its height minus the average, in millimeters (times 1000).
+                // 3a. Note the corner's height minus the average, in millimeters (times 1000).
                 heightOffsetsMillimeters.Add((corner.y - averageHeight) * 1000f);
 
                 // 3b. Add it to a new list, at the average height.
                 cornersAtAverageHeight.Add(new Vector3(corner.x, averageHeight, corner.z));
             }
 
-            // 4. Give back the new list of corners, all at the average height, and the four height offsets.
+            // 4. Give back the new list of corners, at the average height, and the four height offsets.
             return cornersAtAverageHeight;
         }
 
@@ -472,7 +474,7 @@ namespace InkZero.Overlay
                 Vector3 roomPoint;
                 bool isConverted = TryConvertMatToRoom(markerPositionsMillimeters[markerIndex], out roomPoint);
 
-                // 5b. If the helper gives back yes, draw a marker mark at its point.
+                // 5b. If TryConvertMatToRoom gives back yes, draw a marker mark at the room point.
                 if (isConverted)
                 {
                     GameObject markerMark = Instantiate(_markerMarkPrefab, roomPoint, Quaternion.identity);
@@ -518,7 +520,7 @@ namespace InkZero.Overlay
             float acrossMeters = acrossMillimeters / 1000f;
             float downMeters = downMillimeters / 1000f;
 
-            // 4. Work out the room point: the origin (marker 1), plus across times the long-edge direction,
+            // 4. Find the room point: the origin (marker 1), plus across times the long-edge direction,
             // plus down times the short-edge direction.
             roomPoint = _matOrigin + _longEdgeDirection * acrossMeters + _shortEdgeDirection * downMeters;
 

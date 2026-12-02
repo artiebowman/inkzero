@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using InkZero.Engine.Counting;
+using InkZero.GameData;
 using InkZero.Overlay;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -30,8 +32,10 @@ namespace InkZero.Perception.BoardStates
         }
 
         [Header("Links")]
-        // Not built: the links to GameState, CountingEngine and AppStatusText.
+        [SerializeField] private GameState _gameState;
+        [SerializeField] private CountingEngine _countingEngine;
         [SerializeField] private OverlayDrawer _overlayDrawer;
+        [SerializeField] private AppStatusText _appStatusText;
 
         [Header("Buttons")]
         // The Inspector can't set this below 0.1 seconds, so a typed 0 can't turn the hold into a plain press.
@@ -52,14 +56,30 @@ namespace InkZero.Perception.BoardStates
         };
 
         /// <summary>
-        /// Checks that the link is set, runs the laptop port stub, then finds each button's action by its name and switches it on.
+        /// Gets the buttons ready when the app opens.
         /// </summary>
+        // Start checks the four links, runs ConnectLaptop and switches on each button's action.
         private void Start()
         {
             // 1. Check each link under "Links".
+            if (_gameState == null)
+            {
+                Debug.LogError("LaptopController: the game state isn't linked.");
+            }
+
+            if (_countingEngine == null)
+            {
+                Debug.LogError("LaptopController: the counting engine isn't linked.");
+            }
+
             if (_overlayDrawer == null)
             {
                 Debug.LogError("LaptopController: the overlay drawer isn't linked.");
+            }
+
+            if (_appStatusText == null)
+            {
+                Debug.LogError("LaptopController: the status text isn't linked.");
             }
 
             // 2. Run ConnectLaptop.
@@ -68,15 +88,15 @@ namespace InkZero.Perception.BoardStates
             // 3. For each button on the button map:
             foreach (MapButton button in _buttonMap)
             {
-                // 3a. Find its Input System action by its name.
-                // InputSystem.actions is empty when the project has no project-wide actions. Step 3b then names every button.
+                // 3a. Find the button's Input System action by its name.
+                // InputSystem.actions is empty when the project has no project-wide actions. Step 3b then logs a message for each button.
                 if (InputSystem.actions != null)
                 {
                     button.action = InputSystem.actions.FindAction(button.actionName);
                 }
 
-                // 3b. If no action has that name, write a message to the log that names it.
-                // A missing action gives no error later, so it's named here.
+                // 3b. If no action has that name, write a message to the log that names the action.
+                // A missing action gives no error later, so the action is named here.
                 if (button.action == null)
                 {
                     Debug.LogError("LaptopController: no Input System action is named " + button.actionName + ".");
@@ -143,8 +163,8 @@ namespace InkZero.Perception.BoardStates
                     continue;
                 }
 
-                // 2c. Work out its command word:
-                // Not built: the switch-condition and switch-state buttons, which work their word out here.
+                // 2c. Get the button's command word:
+                // Not built: the switch-condition and switch-state buttons, which set their word here.
                 string command = button.commandWord;
 
                 // 2d. Run OnLaptopCommand with that word.
@@ -157,7 +177,7 @@ namespace InkZero.Perception.BoardStates
         /// </summary>
         public void OnLaptopCommand(string command)
         {
-            // 1. If the command is any of these, write it to the log and stop:
+            // 1. If the command is one of these, write a message to the log and stop:
             // 1a. It's empty.
             if (string.IsNullOrEmpty(command))
             {
@@ -169,17 +189,18 @@ namespace InkZero.Perception.BoardStates
             bool isReset = command == "reset";
             bool isNudge = command == "slide" || command.StartsWith("slide ")
                 || command == "turn" || command.StartsWith("turn ");
-            bool isNotBuilt = command == "placement" || command.StartsWith("placement ")
-                || command == "load" || command.StartsWith("load ")
-                || command == "next" || command == "previous";
+            bool isLoad = command == "load" || command.StartsWith("load ");
+            bool isNext = command == "next";
+            bool isPrevious = command == "previous";
+            bool isNotBuilt = command == "placement" || command.StartsWith("placement ");
             if (isNotBuilt)
             {
-                // The placement, load, next and previous words are four of the six kinds, and they aren't built.
+                // The placement words are one of the six kinds, and they aren't built.
                 Debug.Log("LaptopController: \"" + command + "\": not built");
                 return;
             }
 
-            if (!isReset && !isNudge)
+            if (!isReset && !isNudge && !isLoad && !isNext && !isPrevious)
             {
                 Debug.LogError("LaptopController: unknown command \"" + command + "\".");
                 return;
@@ -187,7 +208,16 @@ namespace InkZero.Perception.BoardStates
 
             // 1c. It has a bad value: a "load" with no whole number after it, a placement word that isn't one of
             // the four conditions, or a nudge word whose direction isn't one of the six.
-            // Not built: the load and placement checks.
+            // Not built: the placement check.
+            // int.TryParse gives back false for a word that isn't a whole number. It doesn't stop with an error.
+            // "load " is five characters, so the number starts at place 5.
+            int loadNumber = 0;
+            if (isLoad && (command.Length <= 5 || !int.TryParse(command.Substring(5), out loadNumber)))
+            {
+                Debug.LogError("LaptopController: \"" + command + "\" has no whole number after load.");
+                return;
+            }
+
             bool isNudgeDirection = command == "slide left" || command == "slide right"
                 || command == "slide away" || command == "slide closer"
                 || command == "turn clockwise" || command == "turn counterclockwise";
@@ -198,10 +228,18 @@ namespace InkZero.Perception.BoardStates
             }
 
             // 1d. It's a reset or nudge word, and OverlayDrawer isn't linked.
-            // Every word that gets this far is a reset or a nudge word.
-            if (_overlayDrawer == null)
+            if ((isReset || isNudge) && _overlayDrawer == null)
             {
                 Debug.LogError("LaptopController: \"" + command + "\" needs the overlay drawer linked.");
+                return;
+            }
+
+            // 1e. It's a load, next or previous word, and GameState, CountingEngine or AppStatusText isn't linked.
+            if ((isLoad || isNext || isPrevious)
+                && (_gameState == null || _countingEngine == null || _appStatusText == null))
+            {
+                Debug.LogError("LaptopController: \"" + command
+                    + "\" needs the game state, the counting engine and the status text linked.");
                 return;
             }
 
@@ -210,9 +248,24 @@ namespace InkZero.Perception.BoardStates
 
             // 3. Not built: if it's a placement word, tell OverlayDrawer to run SetOverlayPlacement
             // with that condition: OnMat, OnPanel, Hybrid or None.
-            // 4. Not built: if it's "next", tell GameState to run NextBoardState.
-            // 5. Not built: if it's "previous", tell GameState to run PreviousBoardState.
-            // 6. Not built: if it's "load" with a number, tell GameState to run LoadBoardState with that number.
+
+            // 4. If it's "next", tell GameState to run NextBoardState.
+            if (isNext)
+            {
+                _gameState.NextBoardState();
+            }
+
+            // 5. If it's "previous", tell GameState to run PreviousBoardState.
+            if (isPrevious)
+            {
+                _gameState.PreviousBoardState();
+            }
+
+            // 6. If it's "load" with a number, tell GameState to run LoadBoardState with that number.
+            if (isLoad)
+            {
+                _gameState.LoadBoardState(loadNumber);
+            }
 
             // 7. If it's "reset" (the reset button):
             if (isReset)
@@ -235,10 +288,20 @@ namespace InkZero.Perception.BoardStates
                 return;
             }
 
-            // 9. Not built: run RefreshOverlay: build the rows, read the five counts, and run DrawOverlay.
-            // 10. Not built: tell AppStatusText to run ShowStatusLine with one line that says what is showing now:
-            // the state number, read from GameState's boardStateNumber, and the condition, read from
-            // OverlayDrawer's placement.
+            // 9. Run RefreshOverlay: build the rows, read the five counts, and run DrawOverlay.
+            RefreshOverlay();
+
+            // 10. Tell AppStatusText to run ShowStatusLine with one line that says what is showing now:
+            // the state number, read from GameState's boardStateNumber.
+            // Not built: the condition, read from OverlayDrawer's placement.
+            string statusLine = "State " + _gameState.boardStateNumber;
+            if (_gameState.boardStates.Count == 0)
+            {
+                statusLine = "No states loaded";
+            }
+
+            _appStatusText.ShowStatusLine(statusLine);
+            Debug.Log("LaptopController: " + statusLine);
         }
 
         /// <summary>
@@ -248,6 +311,35 @@ namespace InkZero.Perception.BoardStates
         {
             // 1. Write "ConnectLaptop: not built" to the log.
             Debug.Log("ConnectLaptop: not built");
+        }
+
+        /// <summary>
+        /// Refreshes the overlay after the board state changes.
+        /// </summary>
+        // CountingEngine rebuilds the rows. OverlayDrawer redraws the rows and counts.
+        private void RefreshOverlay()
+        {
+            // 1. Tell CountingEngine to run BuildOverlayRows with GameState. BuildOverlayRows gives back the rows (overlayRows).
+            List<OverlayRow> overlayRows = _countingEngine.BuildOverlayRows(_gameState);
+
+            // 2. Read the five counts from GameState: hand, inkwell, deck, discard and lore.
+            GameCounts gameCounts = new GameCounts();
+            gameCounts.handCount = _gameState.handCount;
+            gameCounts.inkwellCount = _gameState.inkwellCount;
+            gameCounts.deckCount = _gameState.deckCount;
+            gameCounts.discardCount = _gameState.discardCount;
+            gameCounts.loreCount = _gameState.loreCount;
+
+            // The COUNTS line puts the five counts in the log, so they can be compared with the answer key.
+            Debug.Log("COUNTS state=" + _gameState.boardStateNumber
+                + " rows=" + overlayRows.Count
+                + " hand=" + gameCounts.handCount
+                + " inkwell=" + gameCounts.inkwellCount
+                + " deck=" + gameCounts.deckCount
+                + " discard=" + gameCounts.discardCount
+                + " lore=" + gameCounts.loreCount);
+
+            // 3. Not built: tell OverlayDrawer to run DrawOverlay with overlayRows and gameCounts.
         }
     }
 }
