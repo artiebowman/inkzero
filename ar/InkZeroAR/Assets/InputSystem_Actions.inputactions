@@ -1104,6 +1104,26 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "SlideUp",
+                    "type": "Button",
+                    "id": "9d92cc28-b013-4438-b7b2-f1ec6350a5da",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "SlideDown",
+                    "type": "Button",
+                    "id": "084a3a7e-5cba-4dd2-8b7a-e729ef4f0dbf",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -1203,6 +1223,28 @@
                     "processors": "",
                     "groups": "",
                     "action": "SwitchBoardState",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "7fee27b6-f7e0-4af7-ac51-b37e1b4cf65e",
+                    "path": "<XRController>{LeftHand}/thumbstick/up",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "SlideUp",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "1d9e5bd3-7b42-4f9a-9008-8296af64fb2b",
+                    "path": "<XRController>{LeftHand}/thumbstick/down",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "SlideDown",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

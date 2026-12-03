@@ -2596,6 +2596,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: OverlayRow
       objectReference: {fileID: 0}
+    - target: {fileID: 1205207930601191455, guid: 65a5163500a33494b81c899537ff5d9f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 9130755203635012690, guid: 65a5163500a33494b81c899537ff5d9f, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5

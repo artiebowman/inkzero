@@ -52,6 +52,8 @@ namespace InkZero.Perception.BoardStates
             new MapButton { actionName = "SlideRight", key = Key.RightArrow, commandWord = "slide right" },
             new MapButton { actionName = "SlideAway", key = Key.UpArrow, commandWord = "slide away" },
             new MapButton { actionName = "SlideCloser", key = Key.DownArrow, commandWord = "slide closer" },
+            new MapButton { actionName = "SlideUp", key = Key.W, commandWord = "slide up" },
+            new MapButton { actionName = "SlideDown", key = Key.S, commandWord = "slide down" },
             new MapButton { actionName = "TurnClockwise", key = Key.E, commandWord = "turn clockwise" },
             new MapButton { actionName = "TurnCounterclockwise", key = Key.Q, commandWord = "turn counterclockwise" },
             // The two switch buttons have no fixed word. Update makes each one's word at the press.
@@ -244,7 +246,7 @@ namespace InkZero.Perception.BoardStates
             }
 
             // 1c. It has a bad value: a "load" with no whole number after it, a placement word that isn't one of
-            // the four conditions, or a nudge word whose direction isn't one of the six.
+            // the four conditions, or a nudge word whose direction isn't one of the eight.
             // int.TryParse gives back false for a word that isn't a whole number. It doesn't stop with an error.
             // "load " is five characters, so the number starts at place 5.
             int loadNumber = 0;
@@ -268,6 +270,7 @@ namespace InkZero.Perception.BoardStates
 
             bool isNudgeDirection = command == "slide left" || command == "slide right"
                 || command == "slide away" || command == "slide closer"
+                || command == "slide up" || command == "slide down"
                 || command == "turn clockwise" || command == "turn counterclockwise";
             if (isNudge && !isNudgeDirection)
             {

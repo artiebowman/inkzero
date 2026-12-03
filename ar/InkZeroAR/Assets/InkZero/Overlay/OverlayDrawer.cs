@@ -388,9 +388,10 @@ namespace InkZero.Overlay
                 return;
             }
 
-            // 2. If the direction isn't one of the six, write a message to the log and stop.
+            // 2. If the direction isn't one of the eight, write a message to the log and stop.
             bool isSlide = direction == "slide left" || direction == "slide right"
-                || direction == "slide away" || direction == "slide closer";
+                || direction == "slide away" || direction == "slide closer"
+                || direction == "slide up" || direction == "slide down";
             bool isTurn = direction == "turn clockwise" || direction == "turn counterclockwise";
             if (!isSlide && !isTurn)
             {
@@ -402,7 +403,7 @@ namespace InkZero.Overlay
             if (isSlide)
             {
                 // 3a. If it's a slide: move the origin by _slideStepMillimeters (divided by 1000, for meters)
-                // along the long-edge or short-edge direction, whichever way the direction says.
+                // along the long-edge, short-edge or straight-up direction, whichever way the direction says.
                 float slideStepMeters = _slideStepMillimeters / 1000f;
                 if (direction == "slide left")
                 {
@@ -418,10 +419,20 @@ namespace InkZero.Overlay
                     // Away is toward marker 4, along the short edge.
                     _matOrigin += _shortEdgeDirection * slideStepMeters;
                 }
+                else if (direction == "slide closer")
+                {
+                    _matOrigin -= _shortEdgeDirection * slideStepMeters;
+                }
+                else if (direction == "slide up")
+                {
+                    // Slide up moves the mat straight up, off the table. The pinches can land a little above the sheet,
+                    // so the mat may sit a few millimeters high until the mat is slid down.
+                    _matOrigin += _roomUpDirection * slideStepMeters;
+                }
                 else
                 {
-                    // Slide closer.
-                    _matOrigin -= _shortEdgeDirection * slideStepMeters;
+                    // Slide down.
+                    _matOrigin -= _roomUpDirection * slideStepMeters;
                 }
 
                 _slidePressCount += 1;
