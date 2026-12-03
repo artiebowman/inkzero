@@ -79,3 +79,47 @@ copy Darkwing Tower - Icy Headquarters | InPlay | play-7
 
 # The face-down card under Flynn Rider, from his Boost
 unknown play-3
+
+
+# State 1: tournament state 1. Checked on video by Artie on Dec 2, 2026.
+# North America Championship 2026, final, game 1, the end of Sky's turn 4. Deck A.
+state 1
+# Counted on video at the pause. The count from the turns gives the same number.
+hand 2
+# No quest was seen in Sky's first four turns.
+lore 0
+
+# The deck list: name | copies | type | ink cost. Deck A as published, 18 lines, 60 cards.
+deck Darkwing Duck - Crime Fighter | 4 | Character | 1
+deck Flynn Rider - Spectral Scoundrel | 2 | Character | 1
+deck Tod - All Alone | 4 | Character | 1
+deck Launchpad - Trusty Sidekick | 4 | Character | 2
+deck Ursula - Deceiver | 4 | Character | 2
+deck White Rabbit - Late Again | 4 | Character | 2
+deck Angela - Night Warrior | 4 | Character | 3
+deck Darkwing Duck - Shadowy Superhero | 2 | Character | 3
+deck Mushu - Stealthy Dragon | 4 | Character | 3
+deck The Huntsman - On the Queen's Orders | 3 | Character | 3
+deck Vixey - Forest Friend | 4 | Character | 3
+deck Angel - Experiment 624 | 4 | Character | 4
+deck Elinor - Renowned Diplomat | 4 | Character | 4
+deck The Queen - Devious Disguise | 2 | Character | 4
+deck Broadway - Sturdy and Strong | 4 | Character | 5
+deck You Broke My Smolder | 1 | Action | 1
+deck Strength of a Raging Fire | 4 | Song | 3
+deck He Hurled His Thunderbolt | 2 | Song | 4
+
+# One line for each copy that has been seen: name | zone | position (if it is on the mat)
+# The play positions run left to right as Sky sees his own cards.
+copy Tod - All Alone | InPlay | play-1
+copy The Huntsman - On the Queen's Orders | InPlay | play-2
+# The cost 3 Darkwing Duck. Deck A also holds Darkwing Duck - Crime Fighter.
+copy Darkwing Duck - Shadowy Superhero | InPlay | play-3
+# The four inkwell cards, in the order Sky inked them, turn 1 to turn 4. Each was seen on video.
+copy Angel - Experiment 624 | Inkwell | inkwell-1
+copy Broadway - Sturdy and Strong | Inkwell | inkwell-2
+copy Flynn Rider - Spectral Scoundrel | Inkwell | inkwell-3
+copy Vixey - Forest Friend | Inkwell | inkwell-4
+# The discard: Vixey, banished on Dillon's turn 3, with Strength of a Raging Fire on top.
+copy Vixey - Forest Friend | Discard | discard
+copy Strength of a Raging Fire | Discard | discard
