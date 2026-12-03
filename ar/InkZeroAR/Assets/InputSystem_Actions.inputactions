@@ -1084,6 +1084,26 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "SwitchCondition",
+                    "type": "Button",
+                    "id": "5c49fe2f-16d4-44d7-8856-791cf26f4307",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "SwitchBoardState",
+                    "type": "Button",
+                    "id": "b055ff7a-55c2-4f2e-b93c-2adc2a4321ae",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -1161,6 +1181,28 @@
                     "processors": "",
                     "groups": "",
                     "action": "TurnCounterclockwise",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "9c0a277c-6a0b-4afe-8ed9-4b9655884fa5",
+                    "path": "<XRController>{RightHand}/triggerPressed",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "SwitchCondition",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "6612587b-2ba4-46de-9d86-87d9d1ed133f",
+                    "path": "<XRController>{RightHand}/gripPressed",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "SwitchBoardState",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

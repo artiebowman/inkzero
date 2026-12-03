@@ -22,7 +22,7 @@ namespace InkZero.Overlay
         private List<string> _linesShown = new List<string>();
 
         /// <summary>
-        /// Adds one line of text to the bottom of the panel.
+        /// ShowStatusLine adds one line of text to the bottom of the panel.
         /// </summary>
         public void ShowStatusLine(string line)
         {

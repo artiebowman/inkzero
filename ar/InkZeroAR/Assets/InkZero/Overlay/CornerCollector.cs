@@ -32,9 +32,9 @@ namespace InkZero.Overlay
         private bool _isPinchReleased;
 
         /// <summary>
-        /// Gets the corner collector ready when the app opens.
+        /// Start checks that CornerCollector's links are set when the app opens.
         /// </summary>
-        // Start checks the four links and writes the CORNER SETTINGS line to the log.
+        // Start also writes the CORNER SETTINGS line to the log.
         private void Start()
         {
             // 1. Check each link under "Links".
@@ -64,7 +64,7 @@ namespace InkZero.Overlay
         }
 
         /// <summary>
-        /// Watches the hand for a new pinch.
+        /// Update watches the hand for a new pinch.
         /// </summary>
         // On a new pinch, the pinched point is the average of the recent fingertip points.
         private void Update()
@@ -194,7 +194,7 @@ namespace InkZero.Overlay
         }
 
         /// <summary>
-        /// Empties the corners taken and the recent tip points.
+        /// ClearCorners empties the corners taken and the recent tip points.
         /// </summary>
         public void ClearCorners()
         {
@@ -210,7 +210,7 @@ namespace InkZero.Overlay
         }
 
         /// <summary>
-        /// Adds one pinched point to the corners, or ignores that point when it lands on a corner already taken.
+        /// AddCorner adds one pinched point to the corners, or ignores that point when it lands on a corner already taken.
         /// </summary>
         private void AddCorner(Vector3 point)
         {
@@ -222,8 +222,8 @@ namespace InkZero.Overlay
             {
                 if (Vector3.Distance(point, _cornersSoFar[cornerIndex]) <= samePointDistanceMeters)
                 {
-                    // 1a. Write pinch ignored: same point as marker K to the log.
-                    Debug.Log("pinch ignored: same point as marker " + (cornerIndex + 1));
+                    // 1a. Write a line to the log that says the pinch was ignored and names the marker.
+                    Debug.Log("CornerCollector: pinch ignored, the same point as marker " + (cornerIndex + 1) + ".");
 
                     // 1b. Tell AppStatusText to run ShowStatusLine with "Pinch marker N of 4" again.
                     _appStatusText.ShowStatusLine("Pinch marker " + (_cornersSoFar.Count + 1) + " of 4.");

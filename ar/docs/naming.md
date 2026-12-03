@@ -211,7 +211,7 @@ The camera version of `Perception/BoardStates`: video in, a board state out. It 
 - `NoCardsLeftText`: a private constant, the words a row shows when the chance is empty, "no cards left to draw".
 
 **`CountsStripView`**: sits on the counts strip prefab and fills its five count texts from `GameCounts`. `OverlayDrawer` runs it once for each strip drawn. It's in Overlay. The name keeps "counts strip", the project's term, and adds "View" as `OverlayRowView` does.
-- `ShowCounts(gameCounts)`: its one function; writes each count with its label first, such as "hand 5". `DrawCountsStrip` runs it once for each strip drawn.
+- `ShowCounts(gameCounts)`: its one function; writes each count with its label first, such as "hand: 5". `DrawCountsStrip` runs it once for each strip drawn.
 - `_loreText`, `_handText`, `_inkwellText`, `_discardText`, `_deckText`: its five links; one text for each count, in the order the strip shows them. "Opponent" and the divider are part of the prefab and don't change.
 
 &#32;

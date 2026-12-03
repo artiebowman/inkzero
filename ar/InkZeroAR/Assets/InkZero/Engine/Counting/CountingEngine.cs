@@ -12,7 +12,7 @@ namespace InkZero.Engine.Counting
     public class CountingEngine : MonoBehaviour
     {
         /// <summary>
-        /// Builds the overlay rows for the board state shown.
+        /// BuildOverlayRows builds the overlay rows for the board state shown.
         /// </summary>
         // The rows are sorted by card type, then ink cost, then name.
         public List<OverlayRow> BuildOverlayRows(GameState gameState)

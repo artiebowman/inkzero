@@ -1,16 +1,24 @@
 using System.Collections.Generic;
+using InkZero.GameData;
 using UnityEngine;
 
 namespace InkZero.Overlay
 {
     /// <summary>
-    /// OverlayDrawer draws the overlay and pins it to the mat.
+    /// OverlayDrawer draws the overlay for each condition.
     /// </summary>
+    // The conditions are OnMat, OnPanel, Hybrid and None.
+    // OnMat draws the rows and the counts strip. OnPanel draws the side panel. Hybrid draws both. None draws nothing.
+    // OverlayDrawer includes PinMat, which takes the four corner markers and anchors the overlay to the mat.
     public class OverlayDrawer : MonoBehaviour
     {
         // Whether placing the corner markers has started.
         // Other scripts can read isPinning. ResetMatCorners turns isPinning on, and PinMat turns isPinning off.
         public bool isPinning { get; private set; }
+
+        // The current condition. Other scripts can read placement. SetOverlayPlacement changes placement.
+        // The first value in OverlayPlacement is OnMat, so the starting value None is written out here.
+        public OverlayPlacement placement { get; private set; } = OverlayPlacement.None;
 
         // Each marker's center sits this many millimeters in from both edges.
         private const float MarkerInsetMillimeters = 15f;
@@ -19,6 +27,40 @@ namespace InkZero.Overlay
         private const float LongEdgeMillimeters = 579.6f;
         private const float ShortEdgeMillimeters = 325.6f;
         private const float DiagonalMillimeters = 664.8f;
+
+        // The mat sheet's width in millimeters, edge to edge. The counts strip is centered across the sheet.
+        private const float SheetWidthMillimeters = 609.6f;
+
+        // One pip icon for each CardZone.
+        private const int PipIconCount = 6;
+
+        [Header("Looks")]
+        // Each prefab carries the look. DrawOverlay sets the size from the Layout settings.
+        [SerializeField] private OverlayRowView _overlayRowPrefab;
+        // 1 is a solid background and 0 is no background.
+        [Range(0f, 1f)]
+        [SerializeField] private float _rowBackgroundOpacity = 1f;
+        // The six pip icons, in CardZone order: Inkwell, Discard, Deck, Hand, InPlay, Blank.
+        [SerializeField] private Sprite[] _pipIcons;
+        [SerializeField] private CountsStripView _countsStripPrefab;
+
+        [Header("Layout")]
+        // How far a row sits from its card's near edge, toward the player.
+        [SerializeField] private float _rowGapMillimeters = 5.5f;
+        // A play position is 91 by 91 mm on the mat sheet. A row is centered across its position.
+        [SerializeField] private Vector2 _playPositionSizeMillimeters = new Vector2(91f, 91f);
+        // A row's width and height.
+        [SerializeField] private Vector2 _rowSizeMillimeters = new Vector2(55f, 9f);
+        // 0 lies flat on the mat. A higher number leans the row's face toward the player.
+        [SerializeField] private float _rowTiltDegrees = 0f;
+        // The strip's width and height.
+        [SerializeField] private Vector2 _countsStripSizeMillimeters = new Vector2(360f, 30f);
+        // How far the strip sits in front of the sheet's near edge, toward the player.
+        [SerializeField] private float _countsStripGapMillimeters = 3f;
+        // The strip has its own tilt, separate from the rows.
+        [SerializeField] private float _countsStripTiltDegrees = 0f;
+        // How far the rows and the strip are drawn above the mat, so they don't flicker against the mat image.
+        [SerializeField] private float _drawLiftMillimeters = 1f;
 
         [Header("Nudge")]
         // The Inspector can't set this below 0.1 mm, so a typed 0 can't make a slide press do nothing.
@@ -42,16 +84,26 @@ namespace InkZero.Overlay
         [SerializeField] private CornerCollector _cornerCollector;
         [SerializeField] private AppStatusText _appStatusText;
 
+#if UNITY_EDITOR
+        [Header("Editor test")]
+        // Four objects placed by hand on the mat image's corner markers, in the order 1, 2, 3, 4.
+        // The headset build leaves these four slots out.
+        [SerializeField] private Transform[] _editorCorners = new Transform[4];
+#endif
+
         // The four corner markers, at their average height. No code reads this list.
-        // The list is kept for a corner pin, not built, which would use the four corners.
+        // The list is kept for a corner pin, which isn't built for the demo.
         private List<Vector3> _matCorners = new List<Vector3>();
         private bool _isMatAnchored;
         private Vector3 _matOrigin;
         private Vector3 _longEdgeDirection;
         private Vector3 _shortEdgeDirection;
         private Vector3 _roomUpDirection;
-        // No code fills this list. The row drawing, not built, will fill it.
+        // The rows and the counts strip that DrawOverlay drew last time.
         private List<GameObject> _drawnObjects = new List<GameObject>();
+        // The rows and counts DrawOverlay was last given. Both are empty until the first DrawOverlay.
+        private List<OverlayRow> _keptOverlayRows;
+        private GameCounts _keptGameCounts;
         private List<Vector3> _collectedCorners = new List<Vector3>();
         private List<GameObject> _drawnSpheresAndMarks = new List<GameObject>();
         private int _slidePressCount;
@@ -59,9 +111,9 @@ namespace InkZero.Overlay
         private int _pinCount;
 
         /// <summary>
-        /// Gets the overlay drawer ready when the app opens.
+        /// Start checks that OverlayDrawer's links, prefabs and pip icons are set when the app opens.
         /// </summary>
-        // Start checks the two links and the two prefab slots, and writes the SETTINGS line to the log.
+        // Start also writes the SETTINGS line to the log.
         private void Start()
         {
             // 1. Check each link under "Links".
@@ -88,20 +140,54 @@ namespace InkZero.Overlay
                 Debug.LogError("OverlayDrawer: the marker mark prefab isn't set.");
             }
 
-            // 3. Write the SETTINGS line.
-            // The row, strip and panel settings join this line when the row drawing is built.
+            // 3. Check the two prefab slots and the pip icons under "Looks".
+            // The drawing helpers stop with no log line when a slot is empty, so the empty slot is named here.
+            if (_overlayRowPrefab == null)
+            {
+                Debug.LogError("OverlayDrawer: the overlay row prefab isn't set.");
+            }
+
+            if (_countsStripPrefab == null)
+            {
+                Debug.LogError("OverlayDrawer: the counts strip prefab isn't set.");
+            }
+
+            if (_pipIcons == null || _pipIcons.Length != PipIconCount)
+            {
+                Debug.LogError("OverlayDrawer: the pip icons need " + PipIconCount + " slots, one for each CardZone.");
+            }
+            else
+            {
+                for (int iconIndex = 0; iconIndex < _pipIcons.Length; iconIndex++)
+                {
+                    if (_pipIcons[iconIndex] == null)
+                    {
+                        Debug.LogError("OverlayDrawer: pip icon " + iconIndex + " (" + (CardZone)iconIndex + ") isn't set.");
+                    }
+                }
+            }
+
+            // 4. Write the SETTINGS line.
+            // The panel settings join this line when the panel is built.
             string showWord = "off";
             if (_showSpheresAndMarks)
             {
                 showWord = "on";
             }
 
-            Debug.Log("SETTINGS slide " + _slideStepMillimeters + " mm | turn " + _turnStepDegrees
+            Debug.Log("SETTINGS row " + _rowSizeMillimeters.x + " x " + _rowSizeMillimeters.y + " mm"
+                + " | gap " + _rowGapMillimeters
+                + " | tilt " + _rowTiltDegrees
+                + " | strip " + _countsStripSizeMillimeters.x + " x " + _countsStripSizeMillimeters.y
+                + ", " + _countsStripGapMillimeters + " mm, tilt " + _countsStripTiltDegrees
+                + " | lift " + _drawLiftMillimeters
+                + " | background " + _rowBackgroundOpacity
+                + " | slide " + _slideStepMillimeters + " mm | turn " + _turnStepDegrees
                 + " | marks " + _sphereAndMarkSizeMillimeters + " mm, " + showWord);
         }
 
         /// <summary>
-        /// Clears the corner markers and the drawing.
+        /// ResetMatCorners clears the corner markers and the drawing.
         /// </summary>
         // OverlayDrawer then waits for four new markers.
         public void ResetMatCorners()
@@ -158,7 +244,7 @@ namespace InkZero.Overlay
         }
 
         /// <summary>
-        /// Takes the four corner markers and anchors the mat.
+        /// PinMat takes the four corner markers and anchors the mat.
         /// </summary>
         public void PinMat(List<Vector3> corners)
         {
@@ -171,7 +257,7 @@ namespace InkZero.Overlay
 
             if (!isPinning)
             {
-                Debug.LogError("OverlayDrawer: PinMat ran before ResetMatCorners started placing.");
+                Debug.LogError("OverlayDrawer: PinMat ran before ResetMatCorners started the pin.");
                 return;
             }
 
@@ -278,11 +364,14 @@ namespace InkZero.Overlay
 
             // 18. If rows and counts are kept from the last DrawOverlay, run DrawOverlay with them,
             // so the overlay shows with no extra command.
-            Debug.Log("redraw after a pin: not built");
+            if (_keptOverlayRows != null && _keptGameCounts != null)
+            {
+                DrawOverlay(_keptOverlayRows, _keptGameCounts);
+            }
         }
 
         /// <summary>
-        /// Slides or turns the whole anchored mat by one small step.
+        /// NudgeMat slides or turns the whole anchored mat by one small step.
         /// </summary>
         public void NudgeMat(string direction)
         {
@@ -381,11 +470,174 @@ namespace InkZero.Overlay
 
             // 7. If rows and counts are kept from the last DrawOverlay, run DrawOverlay with them,
             // so the rows follow the mat at once.
-            Debug.Log("redraw after a nudge: not built");
+            if (_keptOverlayRows != null && _keptGameCounts != null)
+            {
+                DrawOverlay(_keptOverlayRows, _keptGameCounts);
+            }
         }
 
         /// <summary>
-        /// Sets the four corners to their average height, so the mat lies level.
+        /// SetOverlayPlacement switches the condition to OnMat, OnPanel, Hybrid or None.
+        /// </summary>
+        // The next DrawOverlay uses the new condition.
+        public void SetOverlayPlacement(OverlayPlacement newPlacement)
+        {
+            // 1. If the condition isn't one of the four, write a message to the log and stop.
+            // A number with no name in OverlayPlacement can be handed in, so the value is checked.
+            if (!System.Enum.IsDefined(typeof(OverlayPlacement), newPlacement))
+            {
+                Debug.LogError("OverlayDrawer: SetOverlayPlacement doesn't know the condition " + (int)newPlacement + ".");
+                return;
+            }
+
+            // 2. If the new condition is the same as the current one, write a message to the log and stop.
+            if (newPlacement == placement)
+            {
+                Debug.Log("OverlayDrawer: the condition is already " + placement + ".");
+                return;
+            }
+
+            // 3. Store the new condition.
+            OverlayPlacement previousPlacement = placement;
+            placement = newPlacement;
+
+            // 4. Write the CONDITION line to the log, with the time.
+            // Time.time is the seconds since the app opened. F1 shows one decimal place.
+            Debug.Log("CONDITION changed from " + previousPlacement + " to " + placement
+                + " | at " + Time.time.ToString("F1") + " seconds");
+        }
+
+        /// <summary>
+        /// DrawOverlay clears the last drawing and draws the rows and the five counts for the current condition.
+        /// </summary>
+        public void DrawOverlay(List<OverlayRow> overlayRows, GameCounts gameCounts)
+        {
+            // 1. If the rows or the counts are missing, write a message to the log and stop.
+            // The rows and counts kept from the last DrawOverlay stay as they were.
+            if (overlayRows == null || gameCounts == null)
+            {
+                Debug.LogError("OverlayDrawer: DrawOverlay needs the rows and the counts.");
+                return;
+            }
+
+            // 2. Keep a copy of the rows, and keep the counts, in _keptOverlayRows and _keptGameCounts,
+            // so they can be drawn again after the corner markers are placed, or after a nudge.
+            // This comes before the anchor check, so a state loaded before the pin shows after the pin.
+            _keptOverlayRows = new List<OverlayRow>(overlayRows);
+            _keptGameCounts = gameCounts;
+
+            // 3. If the mat isn't anchored, write a message to the log and stop.
+            // The message is white, since a draw before the pin is expected.
+            if (!_isMatAnchored)
+            {
+                Debug.Log("OverlayDrawer: the mat isn't anchored yet. The rows and counts are kept for the pin.");
+                return;
+            }
+
+            // 4. Clear the objects drawn last time.
+            foreach (GameObject drawnObject in _drawnObjects)
+            {
+                Destroy(drawnObject);
+            }
+
+            _drawnObjects.Clear();
+
+            // 5. If the condition is OnMat or Hybrid:
+            int matRowCount = 0;
+            if (placement == OverlayPlacement.OnMat || placement == OverlayPlacement.Hybrid)
+            {
+                // 5a. Run DrawCountsStrip with the counts.
+                DrawCountsStrip(gameCounts);
+
+                // 5b. For each row, run DrawRowInFrontOfCard once for each copy of the card in play.
+                // A row with no copy in play has an empty list, so the row is skipped.
+                foreach (OverlayRow overlayRow in overlayRows)
+                {
+                    foreach (MatPosition matPosition in overlayRow.matPositionsInPlay)
+                    {
+                        bool isDrawn = DrawRowInFrontOfCard(overlayRow, matPosition);
+                        if (isDrawn)
+                        {
+                            matRowCount += 1;
+                        }
+                    }
+                }
+            }
+
+            // 6. If the condition is OnPanel or Hybrid, draw the panel.
+            // The panel isn't built yet. The step writes one log line and goes on.
+            int panelRowCount = 0;
+            if (placement == OverlayPlacement.OnPanel || placement == OverlayPlacement.Hybrid)
+            {
+                Debug.Log("OverlayDrawer: the panel isn't built yet.");
+            }
+
+            // 7. Write the DRAW line: the condition, the rows drawn on the mat, the rows drawn in the panel,
+            // and the five counts.
+            Debug.Log("DRAW for " + placement + ": " + matRowCount + " rows on the mat, "
+                + panelRowCount + " rows in the panel"
+                + " | counts: hand " + gameCounts.handCount
+                + ", inkwell " + gameCounts.inkwellCount
+                + ", deck " + gameCounts.deckCount
+                + ", discard " + gameCounts.discardCount
+                + ", lore " + gameCounts.loreCount);
+        }
+
+#if UNITY_EDITOR
+        /// <summary>
+        /// PinMatInEditor pins the mat in the editor from the four objects in the "Editor test" slots.
+        /// </summary>
+        // The four objects stand in for the four pinches.
+        // To run PinMatInEditor: press Play, right-click OverlayDrawer in the Inspector and pick "Pin Mat In Editor".
+        [ContextMenu("Pin Mat In Editor")]
+        private void PinMatInEditor()
+        {
+            // 1. If the app isn't playing, write a message to the log and stop.
+            // The menu item also shows when the editor is stopped.
+            if (!Application.isPlaying)
+            {
+                Debug.LogError("OverlayDrawer: press Play before Pin Mat In Editor.");
+                return;
+            }
+
+            // 2. If the four editor corner slots aren't filled, write a message to the log and stop.
+            if (_editorCorners == null || _editorCorners.Length != 4)
+            {
+                Debug.LogError("OverlayDrawer: Pin Mat In Editor needs four editor corners.");
+                return;
+            }
+
+            foreach (Transform editorCorner in _editorCorners)
+            {
+                if (editorCorner == null)
+                {
+                    Debug.LogError("OverlayDrawer: Pin Mat In Editor needs four editor corners, and one slot is empty.");
+                    return;
+                }
+            }
+
+            // 3. Run ResetMatCorners, the same as the reset button.
+            ResetMatCorners();
+
+            // 4. If ResetMatCorners didn't start placing, stop. ResetMatCorners has written the reason to the log.
+            if (!isPinning)
+            {
+                return;
+            }
+
+            // 5. Run PinMat with the positions of the four objects, in the order 1, 2, 3, 4.
+            List<Vector3> corners = new List<Vector3>();
+            foreach (Transform editorCorner in _editorCorners)
+            {
+                corners.Add(editorCorner.position);
+            }
+
+            PinMat(corners);
+        }
+#endif
+
+        /// <summary>
+        /// AverageCornerHeights sets the four corners to their average height, so the mat lies level.
         /// </summary>
         private List<Vector3> AverageCornerHeights(List<Vector3> corners, out List<float> heightOffsetsMillimeters)
         {
@@ -418,7 +670,7 @@ namespace InkZero.Overlay
         }
 
         /// <summary>
-        /// Clears the last spheres and marks and draws them again.
+        /// DrawSpheresAndMarks clears the last spheres and marks and draws them again.
         /// </summary>
         private void DrawSpheresAndMarks()
         {
@@ -497,7 +749,7 @@ namespace InkZero.Overlay
         }
 
         /// <summary>
-        /// Turns a point on the mat, in millimeters, into a point in the room.
+        /// TryConvertMatToRoom turns a point on the mat, in millimeters, into a point in the room.
         /// </summary>
         // out means the function hands back a second value, roomPoint, along with its yes or no.
         private bool TryConvertMatToRoom(Vector2 matPointMillimeters, out Vector3 roomPoint)
@@ -525,6 +777,143 @@ namespace InkZero.Overlay
             roomPoint = _matOrigin + _longEdgeDirection * acrossMeters + _shortEdgeDirection * downMeters;
 
             // 5. Give back yes, plus the point.
+            return true;
+        }
+
+        /// <summary>
+        /// DrawCountsStrip draws the counts strip in front of the mat.
+        /// </summary>
+        private void DrawCountsStrip(GameCounts gameCounts)
+        {
+            // 1. If the counts strip prefab slot is empty, stop.
+            // No log line, since Start has already named the empty slot.
+            if (_countsStripPrefab == null)
+            {
+                return;
+            }
+
+            // 2. Find the strip's center on the mat, in millimeters.
+            // Across is half the sheet's width. Down is negative, since the strip sits off the sheet,
+            // toward the player: the strip gap plus half the strip's height.
+            Vector2 centerMillimeters = new Vector2(
+                SheetWidthMillimeters / 2f,
+                -(_countsStripGapMillimeters + _countsStripSizeMillimeters.y / 2f));
+
+            // 3. Make a strip from the prefab.
+            CountsStripView countsStrip = Instantiate(_countsStripPrefab);
+
+            // 4. Run LayOnMat with the strip, its center, its size and its tilt.
+            // If LayOnMat gives back no, remove the strip and stop.
+            bool isLaidOnMat = LayOnMat(countsStrip.transform, centerMillimeters,
+                _countsStripSizeMillimeters, _countsStripTiltDegrees);
+            if (!isLaidOnMat)
+            {
+                Destroy(countsStrip.gameObject);
+                return;
+            }
+
+            // 5. Tell CountsStripView to run ShowCounts with the counts.
+            countsStrip.ShowCounts(gameCounts);
+
+            // 6. Add the strip to _drawnObjects, so the next draw can clear it.
+            _drawnObjects.Add(countsStrip.gameObject);
+        }
+
+        /// <summary>
+        /// DrawRowInFrontOfCard draws one row in front of one card in play.
+        /// </summary>
+        // DrawRowInFrontOfCard gives back yes when the row was drawn.
+        private bool DrawRowInFrontOfCard(OverlayRow overlayRow, MatPosition matPosition)
+        {
+            // 1. If the row prefab slot is empty, the pip icons aren't set or the position is missing, give back no.
+            // No log line for the prefab and the icons, since Start has already named them.
+            if (_overlayRowPrefab == null || _pipIcons == null || _pipIcons.Length != PipIconCount)
+            {
+                return false;
+            }
+
+            if (matPosition == null)
+            {
+                Debug.LogError("OverlayDrawer: " + overlayRow.card.cardName + " has a copy in play with no mat position.");
+                return false;
+            }
+
+            // 2. Find the row's center on the mat, in millimeters.
+            // Across is the position's corner plus half the position's width.
+            // Down is the position's corner minus the row gap and half the row's height,
+            // which puts the row in front of the card, toward the player.
+            Vector2 centerMillimeters = new Vector2(
+                matPosition.matPositionMillimeters.x + _playPositionSizeMillimeters.x / 2f,
+                matPosition.matPositionMillimeters.y - (_rowGapMillimeters + _rowSizeMillimeters.y / 2f));
+
+            // 3. Make a row from the prefab.
+            OverlayRowView overlayRowView = Instantiate(_overlayRowPrefab);
+
+            // 4. Run LayOnMat with the row, its center, its size and its tilt.
+            // If LayOnMat gives back no, remove the row, write the card's name to the log and give back no.
+            bool isLaidOnMat = LayOnMat(overlayRowView.transform, centerMillimeters,
+                _rowSizeMillimeters, _rowTiltDegrees);
+            if (!isLaidOnMat)
+            {
+                Destroy(overlayRowView.gameObject);
+                Debug.LogError("OverlayDrawer: no row drawn for " + overlayRow.card.cardName
+                    + " at " + matPosition.matPositionName + ".");
+                return false;
+            }
+
+            // 5. Tell OverlayRowView to run ShowRow with the row, the pip icons and the background opacity.
+            overlayRowView.ShowRow(overlayRow, _pipIcons, _rowBackgroundOpacity);
+
+            // 6. Add the row to _drawnObjects, so the next draw can clear it, and give back yes.
+            _drawnObjects.Add(overlayRowView.gameObject);
+            return true;
+        }
+
+        /// <summary>
+        /// LayOnMat moves, turns and sizes one drawn object so it lies on the mat.
+        /// </summary>
+        // LayOnMat gives back yes when the object was laid on the mat.
+        // The rows and the counts strip both use LayOnMat, so the rows and the strip lie and face the same way.
+        private bool LayOnMat(Transform drawnTransform, Vector2 centerMillimeters, Vector2 sizeMillimeters, float tiltDegrees)
+        {
+            // 1. If the object has no RectTransform, or its prefab has no width, write a message to the log and give back no.
+            // A RectTransform is the transform a canvas object has. It adds a width and a height.
+            RectTransform rectTransform = drawnTransform as RectTransform;
+            if (rectTransform == null || rectTransform.sizeDelta.x <= 0f)
+            {
+                Debug.LogError("OverlayDrawer: LayOnMat needs a canvas prefab with a width.");
+                return false;
+            }
+
+            // 2. Run TryConvertMatToRoom with the center. If TryConvertMatToRoom gives back no, give back no.
+            Vector3 roomPoint;
+            bool isConverted = TryConvertMatToRoom(centerMillimeters, out roomPoint);
+            if (!isConverted)
+            {
+                return false;
+            }
+
+            // 3. Move the object to the room point, lifted by _drawLiftMillimeters (divided by 1000, for meters).
+            rectTransform.position = roomPoint + _roomUpDirection * (_drawLiftMillimeters / 1000f);
+
+            // 4. Turn the object so it lies on the mat and its text reads left to right for the player.
+            // LookRotation builds a turn from two directions. The object's back points down into the mat.
+            // The top of the object's text points along the short edge, away from the player.
+            // The stored short edge is used, so the object turns with the mat after a nudge.
+            // The tilt then leans the object's face toward the player, about the object's own long middle line.
+            Quaternion flatTurn = Quaternion.LookRotation(-_roomUpDirection, _shortEdgeDirection);
+            rectTransform.rotation = flatTurn * Quaternion.AngleAxis(-tiltDegrees, Vector3.right);
+
+            // 5. Size the object from the Layout setting.
+            // The prefab's own width, in canvas units, is scaled to the setting's width,
+            // so the text and the pips grow and shrink with the object. The height is then set to match.
+            float prefabWidth = rectTransform.sizeDelta.x;
+            float metersPerCanvasUnit = (sizeMillimeters.x / 1000f) / prefabWidth;
+            float heightInCanvasUnits = (sizeMillimeters.y / 1000f) / metersPerCanvasUnit;
+            rectTransform.sizeDelta = new Vector2(prefabWidth, heightInCanvasUnits);
+            rectTransform.localScale = Vector3.one * metersPerCanvasUnit;
+
+            // 6. Give back yes.
             return true;
         }
     }

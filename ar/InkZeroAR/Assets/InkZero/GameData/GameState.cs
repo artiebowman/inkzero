@@ -14,16 +14,16 @@ namespace InkZero.GameData
 
         // The lists and the Dictionaries are made here, not in Awake or Start, so they are ready
         // when BoardStateLoader's Awake fills them. "No board states" means boardStates is empty.
-        public List<BoardState> boardStates = new List<BoardState>();
+        [NonSerialized] public List<BoardState> boardStates = new List<BoardState>();
 
-        // NonSerialized keeps a number out of the Inspector, so it can't be typed over there
-        // and isn't saved with the scene.
+        // NonSerialized keeps a field out of the Inspector, so it can't be typed over there
+        // and isn't saved with the scene. BoardStateLoader fills the lists each time the app opens.
         [NonSerialized] public int boardStateNumber;
 
-        public List<Card> deckList = new List<Card>();
-        public Dictionary<string, List<CardZone>> cardZones = new Dictionary<string, List<CardZone>>();
-        public Dictionary<string, List<MatPosition>> positionOnMat = new Dictionary<string, List<MatPosition>>();
-        public List<MatPosition> unknownCardPositions = new List<MatPosition>();
+        [NonSerialized] public List<Card> deckList = new List<Card>();
+        [NonSerialized] public Dictionary<string, List<CardZone>> cardZones = new Dictionary<string, List<CardZone>>();
+        [NonSerialized] public Dictionary<string, List<MatPosition>> positionOnMat = new Dictionary<string, List<MatPosition>>();
+        [NonSerialized] public List<MatPosition> unknownCardPositions = new List<MatPosition>();
 
         // From the file.
         [NonSerialized] public int handCount;
@@ -35,7 +35,7 @@ namespace InkZero.GameData
         [NonSerialized] public int discardCount;
 
         /// <summary>
-        /// Shows a board state by its number.
+        /// LoadBoardState shows a board state by its number.
         /// </summary>
         // Example: load 1 shows state 1.
         public void LoadBoardState(int boardStateNumber)
@@ -102,7 +102,7 @@ namespace InkZero.GameData
         }
 
         /// <summary>
-        /// Shows the next board state.
+        /// NextBoardState shows the next board state.
         /// </summary>
         // Example: from state 0, next shows state 1.
         public void NextBoardState()
@@ -161,7 +161,7 @@ namespace InkZero.GameData
         }
 
         /// <summary>
-        /// Shows the previous board state.
+        /// PreviousBoardState shows the previous board state.
         /// </summary>
         // Example: from state 1, previous shows state 0.
         public void PreviousBoardState()

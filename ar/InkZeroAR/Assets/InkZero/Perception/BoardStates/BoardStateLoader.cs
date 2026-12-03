@@ -30,7 +30,7 @@ namespace InkZero.Perception.BoardStates
         [SerializeField] private AppStatusText _appStatusText;
 
         /// <summary>
-        /// Loads the board states when the app opens.
+        /// Awake loads the board states when the app opens.
         /// </summary>
         // Awake checks the two links first.
         private void Awake()
@@ -51,7 +51,7 @@ namespace InkZero.Perception.BoardStates
         }
 
         /// <summary>
-        /// Reads the board states from the board-state file into GameState.
+        /// LoadBoardStates reads the board states from the board-state file into GameState.
         /// </summary>
         public void LoadBoardStates(GameState gameState)
         {
