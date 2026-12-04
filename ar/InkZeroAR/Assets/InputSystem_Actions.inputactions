@@ -1124,6 +1124,26 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "TurnPanelClockwise",
+                    "type": "Button",
+                    "id": "7c1f0c35-0a51-4c35-9a10-c35000000001",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "TurnPanelCounterclockwise",
+                    "type": "Button",
+                    "id": "7c1f0c35-0a51-4c35-9a10-c35000000003",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -1185,7 +1205,7 @@
                 {
                     "name": "",
                     "id": "7160bb46-bfa8-4610-8f16-aa2d41589c74",
-                    "path": "<XRController>{RightHand}/primaryButton",
+                    "path": "<XRController>{LeftHand}/secondaryButton",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -1196,7 +1216,7 @@
                 {
                     "name": "",
                     "id": "f7b5dd96-03aa-4723-b711-d60c99f1c4fd",
-                    "path": "<XRController>{RightHand}/secondaryButton",
+                    "path": "<XRController>{LeftHand}/primaryButton",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -1218,7 +1238,7 @@
                 {
                     "name": "",
                     "id": "6612587b-2ba4-46de-9d86-87d9d1ed133f",
-                    "path": "<XRController>{RightHand}/gripPressed",
+                    "path": "<XRController>{LeftHand}/triggerPressed",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -1245,6 +1265,28 @@
                     "processors": "",
                     "groups": "",
                     "action": "SlideDown",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "7c1f0c35-0a51-4c35-9a10-c35000000002",
+                    "path": "<XRController>{RightHand}/secondaryButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "TurnPanelClockwise",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "7c1f0c35-0a51-4c35-9a10-c35000000004",
+                    "path": "<XRController>{RightHand}/primaryButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "TurnPanelCounterclockwise",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

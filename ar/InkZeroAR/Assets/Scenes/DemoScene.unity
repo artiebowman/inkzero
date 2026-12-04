@@ -374,17 +374,18 @@ MonoBehaviour:
   _panelRowPrefab: {fileID: 7229729580528796082, guid: 580e692a8112c425f9f4d293c2504958, type: 3}
   _rowGapMillimeters: 5.5
   _playPositionSizeMillimeters: {x: 91, y: 91}
-  _rowSizeMillimeters: {x: 55, y: 9}
+  _rowSizeMillimeters: {x: 71.5, y: 11.7}
   _rowTiltDegrees: 0
   _countsStripSizeMillimeters: {x: 360, y: 30}
   _countsStripGapMillimeters: 3
   _countsStripTiltDegrees: 0
   _drawLiftMillimeters: 1
-  _panelSizeMillimeters: {x: 104.4, y: 355.6}
-  _panelOffsetMillimeters: {x: -83, y: 177.8}
+  _panelSizeMillimeters: {x: 261, y: 889}
+  _panelOffsetMillimeters: {x: -190, y: 177.8}
   _panelBottomHeightMillimeters: 30
   _slideStepMillimeters: 1
   _turnStepDegrees: 0.1
+  _panelTurnStepDegrees: 5
   _cornerSpherePrefab: {fileID: 9061757929029983474, guid: 9900b32ee7ee04a3db52ef1a106f1601, type: 3}
   _markerMarkPrefab: {fileID: 4500883168145356116, guid: c3abb914e8f5f41eabcee9d6f2ee507d, type: 3}
   _markOneColor: {r: 0, g: 0, b: 1, a: 1}

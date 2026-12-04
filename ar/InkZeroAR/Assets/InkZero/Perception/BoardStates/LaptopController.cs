@@ -56,6 +56,8 @@ namespace InkZero.Perception.BoardStates
             new MapButton { actionName = "SlideDown", key = Key.S, commandWord = "slide down" },
             new MapButton { actionName = "TurnClockwise", key = Key.E, commandWord = "turn clockwise" },
             new MapButton { actionName = "TurnCounterclockwise", key = Key.Q, commandWord = "turn counterclockwise" },
+            new MapButton { actionName = "TurnPanelClockwise", key = Key.C, commandWord = "turn panel clockwise" },
+            new MapButton { actionName = "TurnPanelCounterclockwise", key = Key.Z, commandWord = "turn panel counterclockwise" },
             // The two switch buttons have no fixed word. Update makes each one's word at the press.
             new MapButton { actionName = "SwitchCondition", key = Key.V },
             new MapButton { actionName = "SwitchBoardState", key = Key.B, isHold = true }
@@ -231,22 +233,26 @@ namespace InkZero.Perception.BoardStates
                 return;
             }
 
-            // 1b. It isn't one of the six kinds.
+            // 1b. It isn't one of the seven kinds.
+            // A panel-turn word starts with "turn", like the mat's two turn words.
+            // The code checks for a panel-turn word first, so a panel-turn word never counts as a nudge.
             bool isReset = command == "reset";
-            bool isNudge = command == "slide" || command.StartsWith("slide ")
-                || command == "turn" || command.StartsWith("turn ");
+            bool isPanelTurn = command == "turn panel" || command.StartsWith("turn panel ");
+            bool isNudge = !isPanelTurn && (command == "slide" || command.StartsWith("slide ")
+                || command == "turn" || command.StartsWith("turn "));
             bool isLoad = command == "load" || command.StartsWith("load ");
             bool isNext = command == "next";
             bool isPrevious = command == "previous";
             bool isPlacement = command == "placement" || command.StartsWith("placement ");
-            if (!isReset && !isNudge && !isLoad && !isNext && !isPrevious && !isPlacement)
+            if (!isReset && !isNudge && !isPanelTurn && !isLoad && !isNext && !isPrevious && !isPlacement)
             {
                 Debug.LogError("LaptopController: unknown command \"" + command + "\".");
                 return;
             }
 
             // 1c. It has a bad value: a "load" with no whole number after it, a placement word that isn't one of
-            // the four conditions, or a nudge word whose direction isn't one of the eight.
+            // the four conditions, a nudge word whose direction isn't one of the eight, or a panel-turn word
+            // whose direction isn't one of the two.
             // int.TryParse gives back false for a word that isn't a whole number. It doesn't stop with an error.
             // "load " is five characters, so the number starts at place 5.
             int loadNumber = 0;
@@ -278,7 +284,14 @@ namespace InkZero.Perception.BoardStates
                 return;
             }
 
-            // 1d. OverlayDrawer isn't linked. Each of the six kinds ends in a call to OverlayDrawer.
+            bool isPanelTurnDirection = command == "turn panel clockwise" || command == "turn panel counterclockwise";
+            if (isPanelTurn && !isPanelTurnDirection)
+            {
+                Debug.LogError("LaptopController: \"" + command + "\" isn't one of the panel-turn directions.");
+                return;
+            }
+
+            // 1d. OverlayDrawer isn't linked. Each of the seven kinds ends in a call to OverlayDrawer.
             if (_overlayDrawer == null)
             {
                 Debug.LogError("LaptopController: \"" + command + "\" needs the overlay drawer linked.");
@@ -332,13 +345,22 @@ namespace InkZero.Perception.BoardStates
                 return;
             }
 
-            // 8. If it's a nudge word:
-            if (isNudge)
+            // 8. If it's a nudge word or a panel-turn word:
+            if (isNudge || isPanelTurn)
             {
-                // 8a. Tell OverlayDrawer to run NudgeMat with that direction.
-                _overlayDrawer.NudgeMat(command);
+                // 8a. If it's a nudge word, tell OverlayDrawer to run NudgeMat with that direction.
+                if (isNudge)
+                {
+                    _overlayDrawer.NudgeMat(command);
+                }
 
-                // 8b. Stop.
+                // 8b. If it's a panel-turn word, tell OverlayDrawer to run TurnPanel with that direction.
+                if (isPanelTurn)
+                {
+                    _overlayDrawer.TurnPanel(command);
+                }
+
+                // 8c. Stop.
                 // Steps 9 and 10 don't run, the same as after a reset.
                 return;
             }

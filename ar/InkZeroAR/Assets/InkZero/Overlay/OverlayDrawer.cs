@@ -83,6 +83,12 @@ namespace InkZero.Overlay
         [Min(0.01f)]
         [SerializeField] private float _turnStepDegrees = 0.1f;
 
+        [Header("Panel turn")]
+        // How far one panel-turn press turns the panel.
+        // The Inspector can't set this below 0.1 degrees, so a typed 0 can't make a panel-turn press do nothing.
+        [Min(0.1f)]
+        [SerializeField] private float _panelTurnStepDegrees = 5f;
+
         [Header("Corner spheres and marker marks")]
         [SerializeField] private GameObject _cornerSpherePrefab;
         [SerializeField] private GameObject _markerMarkPrefab;
@@ -122,6 +128,9 @@ namespace InkZero.Overlay
         private int _slidePressCount;
         private int _turnPressCount;
         private int _pinCount;
+        // How far the panel is turned, in degrees, clockwise seen from above. TurnPanel changes it.
+        // A reset leaves it as it is, since the angle belongs to the panel and not to the pin.
+        private float _panelTurnDegrees;
 
         /// <summary>
         /// Start checks that OverlayDrawer's links, prefabs and pip icons are set when the app opens.
@@ -210,7 +219,8 @@ namespace InkZero.Overlay
                 + " | marks " + _sphereAndMarkSizeMillimeters + " mm, " + showWord
                 + " | panel " + _panelSizeMillimeters.x + " x " + _panelSizeMillimeters.y
                 + " at " + _panelOffsetMillimeters.x + ", " + _panelOffsetMillimeters.y
-                + ", bottom " + _panelBottomHeightMillimeters);
+                + ", bottom " + _panelBottomHeightMillimeters
+                + ", panel turn step " + _panelTurnStepDegrees);
         }
 
         /// <summary>
@@ -508,6 +518,67 @@ namespace InkZero.Overlay
 
             // 7. If rows and counts are kept from the last DrawOverlay, run DrawOverlay with them,
             // so the rows follow the mat at once.
+            if (_keptOverlayRows != null && _keptGameCounts != null)
+            {
+                DrawOverlay(_keptOverlayRows, _keptGameCounts);
+            }
+        }
+
+        /// <summary>
+        /// TurnPanel turns the panel one step clockwise or counterclockwise.
+        /// </summary>
+        // Example: one clockwise press turns the panel from 0 to 5 degrees.
+        public void TurnPanel(string direction)
+        {
+            // 1. If the status text isn't linked, write a message to the log and stop.
+            if (_appStatusText == null)
+            {
+                Debug.LogError("OverlayDrawer: TurnPanel needs the status text linked.");
+                return;
+            }
+
+            // 2. If the direction isn't one of the two, write a message to the log and stop.
+            bool isClockwise = direction == "turn panel clockwise";
+            bool isCounterclockwise = direction == "turn panel counterclockwise";
+            if (!isClockwise && !isCounterclockwise)
+            {
+                Debug.LogError("OverlayDrawer: TurnPanel doesn't know the direction \"" + direction + "\".");
+                return;
+            }
+
+            // 3. If the panel isn't showing, write a message to the log and stop.
+            // The panel shows when the mat is anchored and the condition is OnPanel or Hybrid.
+            // The message is white, since a stray press isn't a fault.
+            bool isPanelShowing = _isMatAnchored
+                && (placement == OverlayPlacement.OnPanel || placement == OverlayPlacement.Hybrid);
+            if (!isPanelShowing)
+            {
+                Debug.Log("OverlayDrawer: TurnPanel did nothing, since the panel isn't showing.");
+                return;
+            }
+
+            // 4. Add _panelTurnStepDegrees to _panelTurnDegrees for clockwise, or take it away for counterclockwise.
+            // Clockwise, seen from above, turns the panel's face toward the player's left, which is toward the seat.
+            string turnDirectionWord = "clockwise";
+            if (isClockwise)
+            {
+                _panelTurnDegrees += _panelTurnStepDegrees;
+            }
+            else
+            {
+                _panelTurnDegrees -= _panelTurnStepDegrees;
+                turnDirectionWord = "counterclockwise";
+            }
+
+            // 5. Tell AppStatusText to run ShowStatusLine with how far the panel is turned, such as "panel turn: 10 degrees."
+            string line = "panel turn: " + _panelTurnDegrees + " degrees.";
+            _appStatusText.ShowStatusLine(line);
+
+            // 6. Write the PANEL TURN log line: the direction and the panel's new angle, in degrees.
+            Debug.Log("PANEL TURN " + turnDirectionWord + " | angle " + _panelTurnDegrees);
+
+            // 7. If rows and counts are kept from the last DrawOverlay, run DrawOverlay with them,
+            // so the panel shows its new angle at once.
             if (_keptOverlayRows != null && _keptGameCounts != null)
             {
                 DrawOverlay(_keptOverlayRows, _keptGameCounts);
@@ -1060,11 +1131,16 @@ namespace InkZero.Overlay
             // and the panel grows upward.
             rectTransform.position = roomPoint + _roomUpDirection * (_panelBottomHeightMillimeters / 1000f);
 
-            // 4. Turn the panel so it stands upright and faces the player's seat.
+            // 4. Turn the panel:
+            // 4a. Turn it so it stands upright and faces the player's seat.
             // The panel's back points along the short edge, away from the player.
             // The top of its text points along the room's up direction.
             // The stored short edge is used, so the panel turns with the mat after a nudge. There's no tilt.
-            rectTransform.rotation = Quaternion.LookRotation(_shortEdgeDirection, _roomUpDirection);
+            // 4b. Then turn it by _panelTurnDegrees about the room's up direction. At 0 nothing changes.
+            // The turn is applied after the look rotation, and the panel's pivot is the middle of its bottom edge,
+            // so the panel turns in place.
+            Quaternion facingTurn = Quaternion.LookRotation(_shortEdgeDirection, _roomUpDirection);
+            rectTransform.rotation = Quaternion.AngleAxis(_panelTurnDegrees, _roomUpDirection) * facingTurn;
 
             // 5. Size the panel from the width.
             // The prefab's own width, in canvas units, is scaled to the width handed in,

@@ -354,8 +354,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 'hand: 4'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a9e55a64cf90d4a97a6ca4c0e34b84f5, type: 2}
-  m_sharedMaterial: {fileID: 1203686504992375713, guid: a9e55a64cf90d4a97a6ca4c0e34b84f5, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 945c991d901ea4f798b60df974eefdbe, type: 2}
+  m_sharedMaterial: {fileID: -9008000059740915775, guid: 945c991d901ea4f798b60df974eefdbe, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -491,8 +491,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 'deck: 37'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a9e55a64cf90d4a97a6ca4c0e34b84f5, type: 2}
-  m_sharedMaterial: {fileID: 1203686504992375713, guid: a9e55a64cf90d4a97a6ca4c0e34b84f5, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 945c991d901ea4f798b60df974eefdbe, type: 2}
+  m_sharedMaterial: {fileID: -9008000059740915775, guid: 945c991d901ea4f798b60df974eefdbe, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -626,7 +626,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <voffset=2.75><size=45%><color=#5E5E5E>lore</color></size></voffset> <b>2</b>
+  m_text: <voffset=2.75><size=45%><color=#5E5E5E>lore</color></size></voffset>  <b>2</b>
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: a9e55a64cf90d4a97a6ca4c0e34b84f5, type: 2}
   m_sharedMaterial: {fileID: 1203686504992375713, guid: a9e55a64cf90d4a97a6ca4c0e34b84f5, type: 2}
@@ -765,8 +765,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 'discard: 6'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a9e55a64cf90d4a97a6ca4c0e34b84f5, type: 2}
-  m_sharedMaterial: {fileID: 1203686504992375713, guid: a9e55a64cf90d4a97a6ca4c0e34b84f5, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 945c991d901ea4f798b60df974eefdbe, type: 2}
+  m_sharedMaterial: {fileID: -9008000059740915775, guid: 945c991d901ea4f798b60df974eefdbe, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -927,7 +927,7 @@ MonoBehaviour:
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
   m_DynamicPixelsPerUnit: 1
-  m_PresetInfoIsWorld: 1
+  m_PresetInfoIsWorld: 0
 --- !u!114 &2147704537940749160
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1012,8 +1012,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 'inkwell: 10'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a9e55a64cf90d4a97a6ca4c0e34b84f5, type: 2}
-  m_sharedMaterial: {fileID: 1203686504992375713, guid: a9e55a64cf90d4a97a6ca4c0e34b84f5, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 945c991d901ea4f798b60df974eefdbe, type: 2}
+  m_sharedMaterial: {fileID: -9008000059740915775, guid: 945c991d901ea4f798b60df974eefdbe, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
