@@ -48,6 +48,12 @@ namespace InkZero.Overlay
         [SerializeField] private PanelView _panelPrefab;
         // The panel row prefab is a wider copy of the row prefab, with the card's name and version added.
         [SerializeField] private PanelRowView _panelRowPrefab;
+        // The folder that holds the card images. The folder sits inside a folder named Resources.
+        // Each image is named the card's full name. Example: "Darkwing Duck - Crime Fighter".
+        [SerializeField] private string _thumbnailFolder = "Thumbnails";
+        // The image a panel row shows when a card's image is missing.
+        // When the slot is empty, the panel row's own gray tile shows.
+        [SerializeField] private Sprite _thumbnailPlaceholder;
 
         [Header("Layout")]
         // How far a row sits from its card's near edge, toward the player.
@@ -133,7 +139,7 @@ namespace InkZero.Overlay
         private float _panelTurnDegrees;
 
         /// <summary>
-        /// Start checks that OverlayDrawer's links, prefabs and pip icons are set when the app opens.
+        /// Start checks that OverlayDrawer's links, prefabs, pip icons and thumbnail settings are set when the app opens.
         /// </summary>
         // Start also writes the SETTINGS line to the log.
         private void Start()
@@ -199,6 +205,21 @@ namespace InkZero.Overlay
             if (_panelRowPrefab == null)
             {
                 Debug.LogError("OverlayDrawer: the panel row prefab isn't set.");
+            }
+
+            // 3c. Check the thumbnail placeholder slot.
+            // FindThumbnail gives back nothing when the placeholder slot is empty, and the panel row's own gray tile shows.
+            // The message is a plain log line, not an error, since the gray tile is a look the panel can keep.
+            if (_thumbnailPlaceholder == null)
+            {
+                Debug.Log("OverlayDrawer: the thumbnail placeholder isn't set, so a missing image shows the panel row's gray tile.");
+            }
+
+            // 3d. Check the thumbnail folder setting.
+            // FindThumbnail gives back the placeholder for every card when the setting is empty, with no log line of its own.
+            if (string.IsNullOrEmpty(_thumbnailFolder))
+            {
+                Debug.LogError("OverlayDrawer: the thumbnail folder isn't set.");
             }
 
             // 4. Write the SETTINGS line.
@@ -1082,6 +1103,17 @@ namespace InkZero.Overlay
                 // 7c. Tell PanelRowView to run ShowPanelRow with the row, the pip icons and the background opacity.
                 panelRowView.ShowPanelRow(overlayRow, _pipIcons, _rowBackgroundOpacity);
 
+                // 7d. Run FindThumbnail with the card's full name.
+                // ShowPanelRow has already named a row with no card in the log, so DrawPanel skips that row
+                // and the row keeps its gray tile.
+                if (overlayRow != null && overlayRow.card != null)
+                {
+                    Sprite thumbnail = FindThumbnail(overlayRow.card.cardName);
+
+                    // 7e. Tell PanelRowView to run ShowThumbnail with the image FindThumbnail gives back.
+                    panelRowView.ShowThumbnail(thumbnail);
+                }
+
                 // 7f. Add one to the panel row count.
                 panelRowCount += 1;
             }
@@ -1152,6 +1184,45 @@ namespace InkZero.Overlay
 
             // 6. Give back yes.
             return true;
+        }
+
+        /// <summary>
+        /// FindThumbnail gives back a card's image from the thumbnail folder, or the placeholder when the card's image is missing.
+        /// </summary>
+        // Example: "Darkwing Duck - Crime Fighter" gives back the image named "Darkwing Duck - Crime Fighter".
+        // FindThumbnail gives back nothing when the image is missing and the placeholder slot is empty.
+        private Sprite FindThumbnail(string cardName)
+        {
+            // 1. If the card's full name is empty, write a message to the log, give back the placeholder and stop.
+            if (string.IsNullOrEmpty(cardName))
+            {
+                Debug.LogError("OverlayDrawer: FindThumbnail needs the card's full name.");
+                return _thumbnailPlaceholder;
+            }
+
+            // 2. If the thumbnail folder setting is empty, give back the placeholder and stop.
+            // No log line, since Start has already named the empty setting, and FindThumbnail runs once for each row.
+            if (string.IsNullOrEmpty(_thumbnailFolder))
+            {
+                return _thumbnailPlaceholder;
+            }
+
+            // 3. Look in the thumbnail folder for an image named the card's full name.
+            // Resources.Load reads an image from a folder named Resources.
+            // The path is the folder's name, a slash and the card's full name, with no file extension.
+            Sprite thumbnail = Resources.Load<Sprite>(_thumbnailFolder + "/" + cardName);
+
+            // 4. If there's no image by that name, write a message to the log that names the card, in brackets,
+            // give back the placeholder and stop.
+            // The brackets make a stray space at either end of the name easy to see.
+            if (thumbnail == null)
+            {
+                Debug.Log("OverlayDrawer: no thumbnail for [" + cardName + "], so the placeholder shows.");
+                return _thumbnailPlaceholder;
+            }
+
+            // 5. Give back the image.
+            return thumbnail;
         }
     }
 }

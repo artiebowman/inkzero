@@ -2,13 +2,14 @@ using System;
 using InkZero.GameData;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace InkZero.Overlay
 {
     /// <summary>
-    /// PanelRowView fills a panel row's card name and version.
+    /// PanelRowView fills a panel row's card name, version and thumbnail.
     /// </summary>
-    // Example: "Darkwing Duck" over "Crime Fighter".
+    // Example: "Darkwing Duck" over "Crime Fighter", with the card's image on the left.
     // The card name PanelRowView shows is the name without its version.
     // The OverlayRowView on the same prefab fills the pips, the chance and the background.
     public class PanelRowView : MonoBehaviour
@@ -24,6 +25,8 @@ namespace InkZero.Overlay
         [SerializeField] private TextMeshProUGUI _cardNameText;
         // The version text shows the version alone, such as "Crime Fighter".
         [SerializeField] private TextMeshProUGUI _cardVersionText;
+        // The thumbnail image is the tile on the row's left. The tile stays gray until ShowThumbnail puts the card's image in the tile.
+        [SerializeField] private Image _thumbnailImage;
 
         /// <summary>
         /// ShowPanelRow fills one panel row with a card's name, version, pips and chance.
@@ -71,6 +74,32 @@ namespace InkZero.Overlay
                 _cardNameText.text = cardName;
                 _cardVersionText.text = "";
             }
+        }
+
+        /// <summary>
+        /// ShowThumbnail puts a card's image in the panel row's thumbnail.
+        /// </summary>
+        // Example: the card's image shows on the left of the row, or the gray tile when the image is missing.
+        public void ShowThumbnail(Sprite thumbnail)
+        {
+            // 1. If the thumbnail image isn't linked, write a message to the log and stop.
+            if (_thumbnailImage == null)
+            {
+                Debug.LogError("PanelRowView: the thumbnail image isn't linked.");
+                return;
+            }
+
+            // 2. If nothing was handed in, stop. The prefab's own gray tile stays.
+            // No log line, since OverlayDrawer's Start and FindThumbnail have already logged why.
+            if (thumbnail == null)
+            {
+                return;
+            }
+
+            // 3. Show the image in the thumbnail, with the thumbnail's color set to white.
+            // An image's color tints its picture, so the tile's gray would darken the card's image.
+            _thumbnailImage.sprite = thumbnail;
+            _thumbnailImage.color = Color.white;
         }
     }
 }

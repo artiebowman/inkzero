@@ -56,3 +56,7 @@ docs/study/board_states/clips/*
 # Meta XR dev tool settings (machine-specific, holds a local token)
 **/DevAgentSettings.asset
 **/DevAgentSettings.asset.meta
+
+# Card thumbnails (downloaded card images stay local)
+ar/InkZeroAR/Assets/Resources/Thumbnails/
+ar/InkZeroAR/Assets/Resources/Thumbnails.meta

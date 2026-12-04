@@ -269,6 +269,7 @@ MonoBehaviour:
   _overlayRowView: {fileID: 9126849946882814474}
   _cardNameText: {fileID: 4909545205119609501}
   _cardVersionText: {fileID: 4459621925022376883}
+  _thumbnailImage: {fileID: 4691258202895757413}
 --- !u!1 &2442378971210290618
 GameObject:
   m_ObjectHideFlags: 0
