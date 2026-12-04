@@ -390,6 +390,7 @@ MonoBehaviour:
   _turnStepDegrees: 0.1
   _panelSlideStepMillimeters: 10
   _panelTurnStepDegrees: 5
+  _panelScaleStepPercent: 5
   _cornerSpherePrefab: {fileID: 9061757929029983474, guid: 9900b32ee7ee04a3db52ef1a106f1601, type: 3}
   _markerMarkPrefab: {fileID: 4500883168145356116, guid: c3abb914e8f5f41eabcee9d6f2ee507d, type: 3}
   _markOneColor: {r: 0, g: 0, b: 1, a: 1}
@@ -951,6 +952,7 @@ MonoBehaviour:
   _countingEngine: {fileID: 2134252753}
   _overlayDrawer: {fileID: 211380113}
   _appStatusText: {fileID: 174265722}
+  _cornerCollector: {fileID: 850682639}
   _holdSeconds: 1
 --- !u!1 &816245769
 GameObject:
@@ -1187,8 +1189,12 @@ MonoBehaviour:
   _appStatusText: {fileID: 174265722}
   _pinchHand: {fileID: 635563893}
   _pinchHandSkeleton: {fileID: 635563892}
+  _pinController: {fileID: 627519792}
   _samePointDistanceMillimeters: 50
   _fingertipAveragingSeconds: 0.2
+  _controllerTipOffsetMillimeters: {x: 0, y: 0, z: 100}
+  _tipSpherePrefab: {fileID: 9061757929029983474, guid: 9900b32ee7ee04a3db52ef1a106f1601, type: 3}
+  _tipSphereSizeMillimeters: 6
 --- !u!1 &937923673
 GameObject:
   m_ObjectHideFlags: 0

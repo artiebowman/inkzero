@@ -6,6 +6,7 @@ namespace InkZero.Overlay
     /// <summary>
     /// CornerCollector detects the player's pinches after ResetMatCorners and hands four corners to PinMat.
     /// </summary>
+    // A corner can also come from the controller's tip, through AddCornerFromController.
     public class CornerCollector : MonoBehaviour
     {
         // The index tip bone's Id name in the OpenXR hand skeleton. The name comes from Meta's OVRSkeleton.BoneId.
@@ -16,6 +17,8 @@ namespace InkZero.Overlay
         [SerializeField] private AppStatusText _appStatusText;
         [SerializeField] private OVRHand _pinchHand;
         [SerializeField] private OVRSkeleton _pinchHandSkeleton;
+        // The controller the player pins with. In the camera rig, the object is RightControllerAnchor.
+        [SerializeField] private Transform _pinController;
 
         [Header("Pinch")]
         // The Inspector can't set this below 1 mm, so a typed 0 can't switch the same-point check off.
@@ -26,15 +29,28 @@ namespace InkZero.Overlay
         [Min(0.01f)]
         [SerializeField] private float _fingertipAveragingSeconds = 0.2f;
 
+        [Header("Controller tip")]
+        // From the controller's tracked point to the controller's tip, in millimeters: to the right, up and forward.
+        // The tip is the point farthest forward on the black circle on top of the controller, at its center line.
+        // Meta doesn't publish a tip point for the controller, so the offset is set by eye in the headset.
+        [SerializeField] private Vector3 _controllerTipOffsetMillimeters = new Vector3(0f, 0f, 50f);
+        // The tip sphere shows where the next corner lands. The corner sphere prefab fits this slot.
+        [SerializeField] private GameObject _tipSpherePrefab;
+        // The Inspector can't set this below 0.1 mm, so a typed 0 can't shrink the tip sphere to nothing.
+        [Min(0.1f)]
+        [SerializeField] private float _tipSphereSizeMillimeters = 6f;
+
         private List<Vector3> _cornersSoFar = new List<Vector3>();
         // Each recent index-tip point is kept with the time it was read.
         private List<(Vector3 point, float time)> _recentFingertipPoints = new List<(Vector3 point, float time)>();
         private bool _isPinchReleased;
+        // The tip sphere made from _tipSpherePrefab. Start makes the tip sphere, and LateUpdate shows and hides it.
+        private GameObject _tipSphere;
 
         /// <summary>
         /// Start checks that CornerCollector's links are set when the app opens.
         /// </summary>
-        // Start also writes the CORNER SETTINGS line to the log.
+        // Start also makes the tip sphere and writes the CORNER SETTINGS line to the log.
         private void Start()
         {
             // 1. Check each link under "Links".
@@ -58,9 +74,30 @@ namespace InkZero.Overlay
                 Debug.LogError("CornerCollector: the pinch hand skeleton isn't linked.");
             }
 
-            // 2. Write the CORNER SETTINGS line.
+            if (_pinController == null)
+            {
+                Debug.LogError("CornerCollector: the pin controller isn't linked.");
+            }
+
+            // 2. Make the tip sphere from the tip sphere prefab, at _tipSphereSizeMillimeters, and hide the tip sphere.
+            // If the prefab slot is empty, write a message to the log. A pin still works with no tip sphere,
+            // so the message is white.
+            if (_tipSpherePrefab == null)
+            {
+                Debug.Log("CornerCollector: the tip sphere prefab isn't set, so no tip sphere shows.");
+            }
+            else
+            {
+                _tipSphere = Instantiate(_tipSpherePrefab);
+                _tipSphere.transform.localScale = Vector3.one * (_tipSphereSizeMillimeters / 1000f);
+                _tipSphere.SetActive(false);
+            }
+
+            // 3. Write the CORNER SETTINGS line.
             Debug.Log("CORNER SETTINGS same point " + _samePointDistanceMillimeters
-                + " mm | averaging " + _fingertipAveragingSeconds + " s");
+                + " mm | averaging " + _fingertipAveragingSeconds + " s"
+                + " | tip offset " + _controllerTipOffsetMillimeters.x + ", " + _controllerTipOffsetMillimeters.y
+                + ", " + _controllerTipOffsetMillimeters.z + " mm");
         }
 
         /// <summary>
@@ -194,6 +231,76 @@ namespace InkZero.Overlay
         }
 
         /// <summary>
+        /// LateUpdate keeps the tip sphere at the controller's tip while the corner markers are being placed.
+        /// </summary>
+        // Example: after a reset, the tip sphere follows the right controller. After the fourth corner, the tip sphere hides.
+        // LateUpdate is Unity's function that runs each frame, after every script's Update.
+        private void LateUpdate()
+        {
+            // 1. If there's no tip sphere, stop.
+            // No log line, since LateUpdate runs each frame. Start has already named an empty prefab slot.
+            if (_tipSphere == null)
+            {
+                return;
+            }
+
+            // 2. Show the tip sphere while OverlayDrawer is placing the corner markers and the pin controller is linked.
+            // Hide the tip sphere the rest of the time.
+            bool isTipSphereShowing = _overlayDrawer != null && _overlayDrawer.isPinning && _pinController != null;
+            _tipSphere.SetActive(isTipSphereShowing);
+
+            // 3. If the tip sphere is showing, put the tip sphere at the point FindControllerTip gives back.
+            if (isTipSphereShowing)
+            {
+                _tipSphere.transform.position = FindControllerTip();
+            }
+        }
+
+        /// <summary>
+        /// AddCornerFromController adds the point at the controller's tip to the corners.
+        /// </summary>
+        // Example: the player holds the tip sphere on marker 1 and pulls the right trigger, and marker 1 is taken.
+        public void AddCornerFromController()
+        {
+            // 1. If the overlay drawer, the status text or the pin controller isn't linked, write a message to the log and stop.
+            if (_overlayDrawer == null || _appStatusText == null || _pinController == null)
+            {
+                Debug.LogError("CornerCollector: AddCornerFromController needs the overlay drawer, the status text "
+                    + "and the pin controller linked.");
+                return;
+            }
+
+            // 2. If placing the corner markers isn't started in OverlayDrawer, write a message to the log and stop.
+            // The message is white, since a stray press isn't a fault.
+            if (!_overlayDrawer.isPinning)
+            {
+                Debug.Log("CornerCollector: AddCornerFromController did nothing, since no pin is under way.");
+                return;
+            }
+
+            // 3. Run FindControllerTip.
+            Vector3 tipPoint = FindControllerTip();
+
+            // 4. Run AddCorner with that point.
+            AddCorner(tipPoint);
+        }
+
+        /// <summary>
+        /// FindControllerTip gives back the point at the controller's tip, in the room.
+        /// </summary>
+        // Example: with a tip offset of 0, 0, 50, the point is 50 mm in front of the controller's tracked point.
+        private Vector3 FindControllerTip()
+        {
+            // 1. Divide the tip offset by 1000, for meters.
+            Vector3 tipOffsetMeters = _controllerTipOffsetMillimeters / 1000f;
+
+            // 2. Give back the tip offset as a point in the room.
+            // TransformPoint turns a point given in the controller's own right, up and forward into a point in the room,
+            // so the tip follows the controller as the controller moves and turns.
+            return _pinController.TransformPoint(tipOffsetMeters);
+        }
+
+        /// <summary>
         /// ClearCorners empties the corners taken and the recent tip points.
         /// </summary>
         public void ClearCorners()
@@ -210,7 +317,7 @@ namespace InkZero.Overlay
         }
 
         /// <summary>
-        /// AddCorner adds one pinched point to the corners, or ignores that point when it lands on a corner already taken.
+        /// AddCorner adds one point to the corners, or ignores that point when it lands on a corner already taken.
         /// </summary>
         private void AddCorner(Vector3 point)
         {
@@ -222,11 +329,11 @@ namespace InkZero.Overlay
             {
                 if (Vector3.Distance(point, _cornersSoFar[cornerIndex]) <= samePointDistanceMeters)
                 {
-                    // 1a. Write a line to the log that says the pinch was ignored and names the marker.
-                    Debug.Log("CornerCollector: pinch ignored, the same point as marker " + (cornerIndex + 1) + ".");
+                    // 1a. Write a line to the log that says the point was ignored and names the marker.
+                    Debug.Log("CornerCollector: point ignored, the same point as marker " + (cornerIndex + 1) + ".");
 
-                    // 1b. Tell AppStatusText to run ShowStatusLine with "Pinch marker N of 4" again.
-                    _appStatusText.ShowStatusLine("Pinch marker " + (_cornersSoFar.Count + 1) + " of 4.");
+                    // 1b. Tell AppStatusText to run ShowStatusLine with "Place marker N of 4" again.
+                    _appStatusText.ShowStatusLine("Place marker " + (_cornersSoFar.Count + 1) + " of 4.");
 
                     // 1c. Stop.
                     return;
@@ -239,8 +346,8 @@ namespace InkZero.Overlay
             // 3. If there are fewer than four:
             if (_cornersSoFar.Count < 4)
             {
-                // 3a. Tell AppStatusText to run ShowStatusLine with "Pinch marker N of 4" for the next one.
-                string line = "Pinch marker " + (_cornersSoFar.Count + 1) + " of 4.";
+                // 3a. Tell AppStatusText to run ShowStatusLine with "Place marker N of 4" for the next one.
+                string line = "Place marker " + (_cornersSoFar.Count + 1) + " of 4.";
                 _appStatusText.ShowStatusLine(line);
 
                 // 3b. Write a message to the log.

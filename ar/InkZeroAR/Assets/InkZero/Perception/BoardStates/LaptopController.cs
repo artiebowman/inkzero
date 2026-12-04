@@ -37,6 +37,7 @@ namespace InkZero.Perception.BoardStates
         [SerializeField] private CountingEngine _countingEngine;
         [SerializeField] private OverlayDrawer _overlayDrawer;
         [SerializeField] private AppStatusText _appStatusText;
+        [SerializeField] private CornerCollector _cornerCollector;
 
         [Header("Buttons")]
         // The Inspector can't set this below 0.1 seconds, so a typed 0 can't turn the hold into a plain press.
@@ -100,6 +101,11 @@ namespace InkZero.Perception.BoardStates
             if (_appStatusText == null)
             {
                 Debug.LogError("LaptopController: the status text isn't linked.");
+            }
+
+            if (_cornerCollector == null)
+            {
+                Debug.LogError("LaptopController: the corner collector isn't linked.");
             }
 
             // 2. Run ConnectLaptop.
@@ -210,6 +216,13 @@ namespace InkZero.Perception.BoardStates
                     }
 
                     command = "placement " + nextPlacement;
+
+                    // While the corner markers are being placed, the switch-condition button sends "add corner",
+                    // so the right trigger takes a corner at the controller's tip.
+                    if (_overlayDrawer.isPinning)
+                    {
+                        command = "add corner";
+                    }
                 }
                 else if (button.actionName == "SwitchBoardState")
                 {
@@ -313,7 +326,7 @@ namespace InkZero.Perception.BoardStates
                 return;
             }
 
-            // 1b. It isn't one of the thirteen kinds.
+            // 1b. It isn't one of the fourteen kinds.
             // A panel-slide or panel-turn word starts with "slide" or "turn", like the mat's nudge words.
             // The nudge check leaves out a panel word, so a panel word never counts as a nudge.
             bool isReset = command == "reset";
@@ -325,12 +338,13 @@ namespace InkZero.Perception.BoardStates
                 || command == "turn" || command.StartsWith("turn "));
             bool isSwitchTo = command == "switch to" || command.StartsWith("switch to ");
             bool isButtonLock = command == "lock buttons" || command == "unlock buttons";
+            bool isAddCorner = command == "add corner";
             bool isGuides = command == "switch guides";
             bool isLoad = command == "load" || command.StartsWith("load ");
             bool isNext = command == "next";
             bool isPrevious = command == "previous";
             bool isPlacement = command == "placement" || command.StartsWith("placement ");
-            if (!isReset && !isPanelReset && !isNudge && !isPanelSlide && !isPanelTurn && !isPanelScale && !isSwitchTo && !isButtonLock && !isGuides
+            if (!isReset && !isPanelReset && !isNudge && !isPanelSlide && !isPanelTurn && !isPanelScale && !isSwitchTo && !isButtonLock && !isAddCorner && !isGuides
                 && !isLoad && !isNext && !isPrevious && !isPlacement)
             {
                 Debug.LogError("LaptopController: unknown command \"" + command + "\".");
@@ -401,8 +415,9 @@ namespace InkZero.Perception.BoardStates
                 return;
             }
 
-            // 1d. OverlayDrawer isn't linked. Every kind but a switch-to word and a lock word ends in a call to OverlayDrawer.
-            if (!isSwitchTo && !isButtonLock && _overlayDrawer == null)
+            // 1d. OverlayDrawer isn't linked. Every kind but a switch-to word, a lock word and "add corner"
+            // ends in a call to OverlayDrawer.
+            if (!isSwitchTo && !isButtonLock && !isAddCorner && _overlayDrawer == null)
             {
                 Debug.LogError("LaptopController: \"" + command + "\" needs the overlay drawer linked.");
                 return;
@@ -421,6 +436,13 @@ namespace InkZero.Perception.BoardStates
             if ((isSwitchTo || isButtonLock) && _appStatusText == null)
             {
                 Debug.LogError("LaptopController: \"" + command + "\" needs the status text linked.");
+                return;
+            }
+
+            // 1g. It's "add corner", and CornerCollector isn't linked.
+            if (isAddCorner && _cornerCollector == null)
+            {
+                Debug.LogError("LaptopController: \"" + command + "\" needs the corner collector linked.");
                 return;
             }
 
@@ -496,7 +518,7 @@ namespace InkZero.Perception.BoardStates
                 }
 
                 // 8f. Stop.
-                // Steps 9 to 13 don't run, the same as after a reset.
+                // Steps 9 to 14 don't run, the same as after a reset.
                 return;
             }
 
@@ -551,10 +573,20 @@ namespace InkZero.Perception.BoardStates
                 return;
             }
 
-            // 12. Run RefreshOverlay: build the rows, read the five counts, and run DrawOverlay.
+            // 12. If it's "add corner":
+            if (isAddCorner)
+            {
+                // 12a. Tell CornerCollector to run AddCornerFromController.
+                _cornerCollector.AddCornerFromController();
+
+                // 12b. Stop.
+                return;
+            }
+
+            // 13. Run RefreshOverlay: build the rows, read the five counts, and run DrawOverlay.
             RefreshOverlay();
 
-            // 13. Tell AppStatusText to run ShowStatusLine with one line that says what is showing now:
+            // 14. Tell AppStatusText to run ShowStatusLine with one line that says what is showing now:
             // the state number, read from GameState's boardStateNumber, and the condition, read from OverlayDrawer's placement.
             // Example: "State 1, OnPanel". With no board states, the line is "No states loaded."
             string statusLine = "State " + _gameState.boardStateNumber + ", " + _overlayDrawer.placement;

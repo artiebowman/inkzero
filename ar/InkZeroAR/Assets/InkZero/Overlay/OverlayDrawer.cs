@@ -316,7 +316,7 @@ namespace InkZero.Overlay
             _turnPressCount = 0;
 
             // 7. Show the guides again: turn _showSpheresAndMarks on, and tell AppStatusText to run ShowStatusText.
-            // A pin needs the "Pinch marker" lines, and the marker marks show how well the pin sits.
+            // A pin needs the "Place marker" lines, and the marker marks show how well the pin sits.
             _showSpheresAndMarks = true;
             _appStatusText.ShowStatusText();
 
@@ -328,8 +328,8 @@ namespace InkZero.Overlay
             // The function finishes at once. The corner collector reads isPinning each frame.
             isPinning = true;
 
-            // 10. Tell AppStatusText to run ShowStatusLine with "Pinch marker 1 of 4."
-            string line = "Pinch marker 1 of 4.";
+            // 10. Tell AppStatusText to run ShowStatusLine with "Place marker 1 of 4."
+            string line = "Place marker 1 of 4.";
             _appStatusText.ShowStatusLine(line);
 
             // 11. Write a message to the log.
