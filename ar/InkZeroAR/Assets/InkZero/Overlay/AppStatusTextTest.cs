@@ -3,7 +3,7 @@ using UnityEngine;
 namespace InkZero.Overlay
 {
     /// <summary>
-    /// A throwaway test that proves a script can change the status text.
+    /// AppStatusTextTest checks that a script can change the status text, as a throwaway test.
     /// </summary>
     public class AppStatusTextTest : MonoBehaviour
     {
@@ -11,7 +11,7 @@ namespace InkZero.Overlay
         [SerializeField] private AppStatusText _appStatusText;
 
         [Header("Timing")]
-        // The Inspector can't set this below 0.1 seconds, so a typed 0 can't send a line each frame.
+        // The Inspector can't set _secondsBetweenCounts below 0.1 seconds, so a typed 0 can't send a line each frame.
         [Min(0.1f)]
         [SerializeField] private float _secondsBetweenCounts = 1f;
 
@@ -19,8 +19,9 @@ namespace InkZero.Overlay
         private float _secondsSinceLastCount;
 
         /// <summary>
-        /// Adds one to the count each time a second has passed and sends it to the status text.
+        /// Update adds one to the count each time _secondsBetweenCounts has passed, and sends the count to the status text.
         /// </summary>
+        // Example: with the default of 1 second, the status text shows "Count 1", then "Count 2" a second later.
         private void Update()
         {
             // 1. If the status text field is empty, write a message to the log and stop.
@@ -36,7 +37,7 @@ namespace InkZero.Overlay
             _secondsSinceLastCount += Time.deltaTime;
 
             // 3. If the time since the last count is less than the seconds between counts, stop.
-            // This is an if, not a while, so the script sends at most one count per frame.
+            // The check is an if, not a while, so the script sends at most one count per frame.
             if (_secondsSinceLastCount < _secondsBetweenCounts)
             {
                 return;
@@ -48,8 +49,8 @@ namespace InkZero.Overlay
             // 5. Add one to the count.
             _countSoFar += 1;
 
-            // 6. Hand "count " plus the count to AppStatusText's ShowStatusLine.
-            string line = "count " + _countSoFar;
+            // 6. Hand "Count " plus the count to AppStatusText's ShowStatusLine.
+            string line = "Count " + _countSoFar;
             _appStatusText.ShowStatusLine(line);
 
             // 7. Log the same line, so the line shows in bug code too.

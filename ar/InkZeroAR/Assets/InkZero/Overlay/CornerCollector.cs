@@ -21,11 +21,11 @@ namespace InkZero.Overlay
         [SerializeField] private Transform _pinController;
 
         [Header("Pinch")]
-        // The Inspector can't set this below 1 mm, so a typed 0 can't switch the same-point check off.
+        // The Inspector can't set _samePointDistanceMillimeters below 1 mm, so a typed 0 can't switch the same-point check off.
         [Min(1f)]
         [SerializeField] private float _samePointDistanceMillimeters = 50f;
-        // The Inspector can't set this below 0.01 seconds, so a typed 0 can't leave the list of recent points
-        // empty.
+        // The Inspector can't set _fingertipAveragingSeconds below 0.01 seconds, so a typed 0 can't leave the list
+        // of recent points empty.
         [Min(0.01f)]
         [SerializeField] private float _fingertipAveragingSeconds = 0.2f;
 
@@ -34,9 +34,9 @@ namespace InkZero.Overlay
         // The tip is the point farthest forward on the black circle on top of the controller, at its center line.
         // Meta doesn't publish a tip point for the controller, so the offset is set by eye in the headset.
         [SerializeField] private Vector3 _controllerTipOffsetMillimeters = new Vector3(0f, 0f, 50f);
-        // The tip sphere shows where the next corner lands. The corner sphere prefab fits this slot.
+        // The tip sphere shows where the next corner lands. The corner sphere prefab fits the tip sphere prefab slot.
         [SerializeField] private GameObject _tipSpherePrefab;
-        // The Inspector can't set this below 0.1 mm, so a typed 0 can't shrink the tip sphere to nothing.
+        // The Inspector can't set _tipSphereSizeMillimeters below 0.1 mm, so a typed 0 can't shrink the tip sphere to nothing.
         [Min(0.1f)]
         [SerializeField] private float _tipSphereSizeMillimeters = 6f;
 
@@ -44,7 +44,7 @@ namespace InkZero.Overlay
         // Each recent index-tip point is kept with the time it was read.
         private List<(Vector3 point, float time)> _recentFingertipPoints = new List<(Vector3 point, float time)>();
         private bool _isPinchReleased;
-        // The tip sphere made from _tipSpherePrefab. Start makes the tip sphere, and LateUpdate shows and hides it.
+        // The tip sphere made from _tipSpherePrefab. Start makes the tip sphere, and LateUpdate shows and hides the tip sphere.
         private GameObject _tipSphere;
 
         /// <summary>
@@ -53,7 +53,7 @@ namespace InkZero.Overlay
         // Start also makes the tip sphere and writes the CORNER SETTINGS line to the log.
         private void Start()
         {
-            // 1. Check each link under "Links".
+            // 1. Check each of the five links under "Links".
             if (_overlayDrawer == null)
             {
                 Debug.LogError("CornerCollector: the overlay drawer isn't linked.");
@@ -106,8 +106,8 @@ namespace InkZero.Overlay
         // On a new pinch, the pinched point is the average of the recent fingertip points.
         private void Update()
         {
-            // 1. If any of the four links is empty, or placing the corner markers isn't started
-            // in OverlayDrawer, stop.
+            // 1. If the overlay drawer, the status text, the pinch hand or the pinch hand skeleton isn't linked,
+            // or placing the corner markers isn't started in OverlayDrawer, stop.
             // No log line, since Update runs each frame. Start has already named an empty link.
             if (_overlayDrawer == null || _appStatusText == null || _pinchHand == null || _pinchHandSkeleton == null)
             {
@@ -140,7 +140,7 @@ namespace InkZero.Overlay
             Vector3 tipPoint = Vector3.zero;
             if (_pinchHandSkeleton.GetSkeletonType().IsOpenXRHandSkeleton())
             {
-                // 4a. If it is: read the index tip point from OVRSkeleton, from the bone whose Id is IndexTipBoneId.
+                // 4a. If the skeleton is the OpenXR hand skeleton: read the index tip point from OVRSkeleton, from the bone whose Id is IndexTipBoneId.
                 bool isTipFound = false;
                 foreach (OVRBone bone in _pinchHandSkeleton.Bones)
                 {
@@ -151,22 +151,38 @@ namespace InkZero.Overlay
                     }
                 }
 
-                // If no bone has that Id, write a message to the log, switch the corner collector off, and stop.
-                // Without this check, the corner would land at the room's zero point with no message.
+                // If no bone has the Id IndexTipBoneId, write a message to the log, hide the tip sphere,
+                // switch the corner collector off, and stop.
+                // Without the index tip check, the corner would land at the room's zero point with no message.
                 if (!isTipFound)
                 {
-                    // The name is typed out, since several bones share this Id number and C# could print another bone's name.
+                    // The name is typed out, since several bones share the index tip's Id number and C# could print another bone's name.
                     Debug.LogError("CornerCollector: the skeleton has no XRHand_IndexTip bone.");
+
+                    // LateUpdate stops when the script is switched off, so the tip sphere is hidden here.
+                    if (_tipSphere != null)
+                    {
+                        _tipSphere.SetActive(false);
+                    }
+
                     enabled = false;
                     return;
                 }
             }
             else
             {
-                // 4b. Otherwise: write a message to the log that names the Hand Skeleton Version setting, switch the corner collector off, and stop.
+                // 4b. Otherwise: write a message to the log that names the Hand Skeleton Version setting, hide the tip sphere,
+                // switch the corner collector off, and stop.
                 // Switching the script off stops Update, so the message shows one time.
                 Debug.LogError("CornerCollector: the hand skeleton isn't the OpenXR Hand Skeleton. "
                     + "Set the Hand Skeleton Version on OVRManager to OpenXR Hand Skeleton.");
+
+                // LateUpdate stops when the script is switched off, so the tip sphere is hidden here.
+                if (_tipSphere != null)
+                {
+                    _tipSphere.SetActive(false);
+                }
+
                 enabled = false;
                 return;
             }
@@ -226,7 +242,7 @@ namespace InkZero.Overlay
 
             Vector3 averagedPoint = sumOfPoints / _recentFingertipPoints.Count;
 
-            // 11. Run AddCorner with that point.
+            // 11. Run AddCorner with the averaged point.
             AddCorner(averagedPoint);
         }
 
@@ -281,23 +297,8 @@ namespace InkZero.Overlay
             // 3. Run FindControllerTip.
             Vector3 tipPoint = FindControllerTip();
 
-            // 4. Run AddCorner with that point.
+            // 4. Run AddCorner with the tip point.
             AddCorner(tipPoint);
-        }
-
-        /// <summary>
-        /// FindControllerTip gives back the point at the controller's tip, in the room.
-        /// </summary>
-        // Example: with a tip offset of 0, 0, 50, the point is 50 mm in front of the controller's tracked point.
-        private Vector3 FindControllerTip()
-        {
-            // 1. Divide the tip offset by 1000, for meters.
-            Vector3 tipOffsetMeters = _controllerTipOffsetMillimeters / 1000f;
-
-            // 2. Give back the tip offset as a point in the room.
-            // TransformPoint turns a point given in the controller's own right, up and forward into a point in the room,
-            // so the tip follows the controller as the controller moves and turns.
-            return _pinController.TransformPoint(tipOffsetMeters);
         }
 
         /// <summary>
@@ -317,7 +318,22 @@ namespace InkZero.Overlay
         }
 
         /// <summary>
-        /// AddCorner adds one point to the corners, or ignores that point when it lands on a corner already taken.
+        /// FindControllerTip gives back the point at the controller's tip, in the room.
+        /// </summary>
+        // Example: with a tip offset of 0, 0, 50, the point is 50 mm in front of the controller's tracked point.
+        private Vector3 FindControllerTip()
+        {
+            // 1. Divide the tip offset by 1000, for meters.
+            Vector3 tipOffsetMeters = _controllerTipOffsetMillimeters / 1000f;
+
+            // 2. Give back the tip offset as a point in the room.
+            // TransformPoint turns a point given in the controller's own right, up and forward into a point in the room,
+            // so the tip follows the controller as the controller moves and turns.
+            return _pinController.TransformPoint(tipOffsetMeters);
+        }
+
+        /// <summary>
+        /// AddCorner adds one point to the corners, or ignores the point when it lands on a corner already taken.
         /// </summary>
         private void AddCorner(Vector3 point)
         {
@@ -332,7 +348,8 @@ namespace InkZero.Overlay
                     // 1a. Write a line to the log that says the point was ignored and names the marker.
                     Debug.Log("CornerCollector: point ignored, the same point as marker " + (cornerIndex + 1) + ".");
 
-                    // 1b. Tell AppStatusText to run ShowStatusLine with "Place marker N of 4" again.
+                    // 1b. Tell AppStatusText to run ShowStatusLine with "Place marker N of 4." again.
+                    // N is the number of the next marker to place.
                     _appStatusText.ShowStatusLine("Place marker " + (_cornersSoFar.Count + 1) + " of 4.");
 
                     // 1c. Stop.
@@ -343,10 +360,10 @@ namespace InkZero.Overlay
             // 2. Add the point to the corners taken.
             _cornersSoFar.Add(point);
 
-            // 3. If there are fewer than four:
+            // 3. If fewer than four corners are taken:
             if (_cornersSoFar.Count < 4)
             {
-                // 3a. Tell AppStatusText to run ShowStatusLine with "Place marker N of 4" for the next one.
+                // 3a. Tell AppStatusText to run ShowStatusLine with "Place marker N of 4." for the next marker.
                 string line = "Place marker " + (_cornersSoFar.Count + 1) + " of 4.";
                 _appStatusText.ShowStatusLine(line);
 
@@ -362,6 +379,17 @@ namespace InkZero.Overlay
 
             // 5. Empty the corners taken.
             _cornersSoFar.Clear();
+        }
+
+        /// <summary>
+        /// SnapCornersToMarkers stands in for the camera snap, which isn't built.
+        /// </summary>
+        // The camera snap would find the printed corner markers in the headset's camera view
+        // and move each corner onto its printed marker. Nothing runs SnapCornersToMarkers in this build.
+        private void SnapCornersToMarkers()
+        {
+            // 1. Write a line to the log that says SnapCornersToMarkers isn't built for the demo.
+            Debug.Log("CornerCollector: SnapCornersToMarkers isn't built for the demo.");
         }
     }
 }

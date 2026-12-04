@@ -6,7 +6,10 @@ namespace InkZero.Overlay
 {
     /// <summary>
     /// The status text is a small text box that follows the player's head.
+    /// AppStatusText shows the app's status in the text box as the player works,
+    /// so the player can read the status without looking away from the mat.
     /// </summary>
+    // Example: "Place marker 1 of 4."
     public class AppStatusText : MonoBehaviour
     {
         [Header("Links")]

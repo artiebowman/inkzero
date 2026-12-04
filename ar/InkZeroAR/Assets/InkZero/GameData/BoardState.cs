@@ -8,7 +8,7 @@ namespace InkZero.GameData
     public class BoardState
     {
         // A tournament state is taken just before the opponent ends their turn.
-        // State 0 is a calibration state and doesn't follow that.
+        // State 0 is a calibration state and isn't taken just before the opponent ends their turn.
 
         // 0 for the calibration state, 1 for tournament state 1.
         public int boardStateNumber;

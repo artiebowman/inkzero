@@ -5,18 +5,18 @@ using UnityEngine;
 namespace InkZero.GameData
 {
     /// <summary>
-    /// GameState holds the board states from the file and keeps the number of the one being shown.
+    /// GameState holds the board states from the file and keeps the number of the board state shown.
     /// </summary>
     public class GameState : MonoBehaviour
     {
-        // Other scripts read the fields below. The three functions here change them,
+        // Other scripts read the fields below. The three functions here change the fields,
         // and BoardStateLoader sets boardStates once, when the app opens.
 
-        // The lists and the Dictionaries are made here, not in Awake or Start, so they are ready
-        // when BoardStateLoader's Awake fills them. "No board states" means boardStates is empty.
+        // The lists and the Dictionaries are made here, not in Awake or Start, so they exist before BoardStateLoader's Awake fills them.
+        // "No board states" means boardStates is empty.
         [NonSerialized] public List<BoardState> boardStates = new List<BoardState>();
 
-        // NonSerialized keeps a field out of the Inspector, so it can't be typed over there
+        // NonSerialized keeps a field out of the Inspector, so the field can't be typed over there
         // and isn't saved with the scene. BoardStateLoader fills the lists each time the app opens.
         [NonSerialized] public int boardStateNumber;
 
@@ -72,7 +72,7 @@ namespace InkZero.GameData
             }
 
             // 3. Find the board state whose own boardStateNumber matches the number asked for,
-            // not the one at that place in the list.
+            // not by counting places in the list.
             BoardState matchingBoardState = null;
             foreach (BoardState boardState in boardStates)
             {
@@ -90,11 +90,11 @@ namespace InkZero.GameData
                 return;
             }
 
-            // 5. Set GameState's own boardStateNumber to that number.
+            // 5. Set GameState's own boardStateNumber to the number asked for.
             // The input hides the field of the same name, so the field is written this.boardStateNumber.
             this.boardStateNumber = boardStateNumber;
 
-            // 6 and 7. Copy the fields from that state, then count the three counts from it.
+            // 6 and 7. Copy the fields from the matching state, then count the three counts from the same state.
             CopyAndCountBoardState(matchingBoardState);
 
             // 8. Write the new number to the log.
@@ -132,7 +132,7 @@ namespace InkZero.GameData
             }
 
             // 3. Find the board state whose own boardStateNumber is one more than the current boardStateNumber,
-            // not the one at that place in the list.
+            // not by counting places in the list.
             BoardState matchingBoardState = null;
             foreach (BoardState boardState in boardStates)
             {
@@ -150,10 +150,10 @@ namespace InkZero.GameData
                 return;
             }
 
-            // 5. Set boardStateNumber to that state's number.
+            // 5. Set boardStateNumber to the matching state's number.
             boardStateNumber = matchingBoardState.boardStateNumber;
 
-            // 6 and 7. Copy the fields from that state, then count the three counts from it.
+            // 6 and 7. Copy the fields from the matching state, then count the three counts from the same state.
             CopyAndCountBoardState(matchingBoardState);
 
             // 8. Write the new number to the log.
@@ -191,7 +191,7 @@ namespace InkZero.GameData
             }
 
             // 3. Find the board state whose own boardStateNumber is one less than the current boardStateNumber,
-            // not the one at that place in the list.
+            // not by counting places in the list.
             BoardState matchingBoardState = null;
             foreach (BoardState boardState in boardStates)
             {
@@ -209,22 +209,22 @@ namespace InkZero.GameData
                 return;
             }
 
-            // 5. Set boardStateNumber to that state's number.
+            // 5. Set boardStateNumber to the matching state's number.
             boardStateNumber = matchingBoardState.boardStateNumber;
 
-            // 6 and 7. Copy the fields from that state, then count the three counts from it.
+            // 6 and 7. Copy the fields from the matching state, then count the three counts from the same state.
             CopyAndCountBoardState(matchingBoardState);
 
             // 8. Write the new number to the log.
             Debug.Log("GameState: showing board state " + boardStateNumber + ".");
         }
 
-        // Copies the fields from a board state, then counts the three counts.
-        // LoadBoardState, NextBoardState and PreviousBoardState each run it.
+        // CopyAndCountBoardState copies the fields from a board state, then counts the three counts.
+        // LoadBoardState, NextBoardState and PreviousBoardState each run CopyAndCountBoardState.
         private void CopyAndCountBoardState(BoardState boardState)
         {
             // 6. Copy deckList, cardZones, positionOnMat, unknownCardPositions, handCount and loreCount
-            // from that state.
+            // from the board state handed in.
             // Each list is a new list, so a change to GameState's lists can't change the BoardState.
             // The Card and MatPosition objects inside the lists are shared, not copied.
             deckList = new List<Card>(boardState.deckList);
@@ -245,7 +245,7 @@ namespace InkZero.GameData
             handCount = boardState.handCount;
             loreCount = boardState.loreCount;
 
-            // 7. Count inkwellCount, deckCount and discardCount from that state.
+            // 7. Count inkwellCount, deckCount and discardCount from the board state handed in.
             // The counts come from the positions, not from cardZones, since an unknown card has no zone.
             int deckSize = 0;
             foreach (Card card in deckList)

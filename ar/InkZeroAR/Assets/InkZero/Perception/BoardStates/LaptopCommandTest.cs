@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 namespace InkZero.Perception.BoardStates
 {
     /// <summary>
-    /// A throwaway test that sends the load, next and previous words to LaptopController from the keyboard.
+    /// LaptopCommandTest sends the load, next and previous words to LaptopController from the keyboard, as a throwaway test.
     /// </summary>
     public class LaptopCommandTest : MonoBehaviour
     {
@@ -12,11 +12,11 @@ namespace InkZero.Perception.BoardStates
         [SerializeField] private LaptopController _laptopController;
 
         /// <summary>
-        /// Sends one command word for each test key pressed: 0, 1, 7, N and P.
+        /// Update sends one command word for each test key pressed: 0, 1, 7, N and P.
         /// </summary>
         private void Update()
         {
-            // 1. If the laptop controller field is empty, log it once and stop.
+            // 1. If the laptop controller field is empty, write a message to the log once and stop.
             // Switching the script off stops Update, so the message shows only once.
             if (_laptopController == null)
             {
@@ -42,7 +42,7 @@ namespace InkZero.Perception.BoardStates
                 _laptopController.OnLaptopCommand("load 1");
             }
 
-            // No state is numbered 7, so this word checks that the state shown stays.
+            // No state is numbered 7, so "load 7" checks that the state shown stays.
             if (Keyboard.current[Key.Digit7].wasPressedThisFrame)
             {
                 _laptopController.OnLaptopCommand("load 7");

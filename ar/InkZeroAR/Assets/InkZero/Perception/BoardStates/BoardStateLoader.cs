@@ -153,7 +153,7 @@ namespace InkZero.Perception.BoardStates
                     float millimetersAcross = 0f;
                     float millimetersDown = 0f;
 
-                    // A number alone, such as "7", passes Enum.TryParse, so Enum.IsDefined checks it too.
+                    // A number alone, such as "7", passes Enum.TryParse, so Enum.IsDefined checks the area too.
                     bool isReadable = parts.Length == 4
                         && Enum.TryParse(parts[1], out matArea)
                         && Enum.IsDefined(typeof(MatArea), matArea)
@@ -207,12 +207,12 @@ namespace InkZero.Perception.BoardStates
 
                 // 6a. Run the loader checks on each state. For a state that fails a check, write a message
                 // to the log with the state's number.
-                // The check runs here, right after its block is read, while that block's notes are at hand.
+                // CheckBoardState runs here, right after the state's block is read, while the block's notes are at hand.
                 CheckBoardState(boardState, notes);
                 boardStates.Add(boardState);
             }
 
-            // 6b. If two states share a number, write a message to the log with that number.
+            // 6b. If two states share a number, write a message to the log with the shared number.
             for (int firstIndex = 0; firstIndex < boardStates.Count; firstIndex++)
             {
                 for (int secondIndex = firstIndex + 1; secondIndex < boardStates.Count; secondIndex++)
@@ -252,7 +252,7 @@ namespace InkZero.Perception.BoardStates
             Debug.Log("BoardStateLoader: " + summaryLine);
         }
 
-        // Turns one block of lines into a BoardState. LoadBoardStates runs ReadBoardStateBlock for each block.
+        // ReadBoardStateBlock turns one block of lines into a BoardState. LoadBoardStates runs ReadBoardStateBlock for each block.
         // A line that can't be read is added to notes, and each line that names a card adds one to cardLineCount.
         private BoardState ReadBoardStateBlock(List<string> block, Dictionary<string, MatPosition> matPositions,
             List<string> notes, ref int cardLineCount)
@@ -261,7 +261,7 @@ namespace InkZero.Perception.BoardStates
             foreach (string line in block)
             {
                 // 5a. Fill the part the line holds.
-                // The first word says the kind of line. The parts after it are split by a bar
+                // The first word says the kind of line. The parts after the first word are split by a bar
                 // with a space on each side, so a space or a hyphen inside a card name splits nothing.
                 int firstSpace = line.IndexOf(' ');
                 if (firstSpace < 0)
@@ -326,7 +326,7 @@ namespace InkZero.Perception.BoardStates
                     }
 
                     // If the line has no position, or names a position that isn't one of the position lines,
-                    // that slot in positionOnMat stays empty.
+                    // the copy's slot in positionOnMat stays empty.
                     MatPosition matPosition = null;
                     if (parts.Length == 3 && !matPositions.TryGetValue(parts[2], out matPosition))
                     {
@@ -397,7 +397,7 @@ namespace InkZero.Perception.BoardStates
             return boardState;
         }
 
-        // Runs the loader checks on one board state. LoadBoardStates runs CheckBoardState after each block is read.
+        // CheckBoardState runs the loader checks on one board state. LoadBoardStates runs CheckBoardState after each block is read.
         // Each check that fails writes one line to the log, with the state's number. The state stays in the list.
         private void CheckBoardState(BoardState boardState, List<string> notes)
         {
@@ -439,7 +439,7 @@ namespace InkZero.Perception.BoardStates
             int namedCopiesOnMat = 0;
             foreach (KeyValuePair<string, List<CardZone>> entry in boardState.cardZones)
             {
-                // A copy line names a card that isn't in that state's deck list.
+                // A copy line names a card that isn't in the state's deck list.
                 bool isInDeckList = false;
                 foreach (Card card in boardState.deckList)
                 {
@@ -499,7 +499,7 @@ namespace InkZero.Perception.BoardStates
                     }
                 }
 
-                // The number of copies marked InPlay doesn't match how many play positions that card sits in.
+                // The number of copies marked InPlay doesn't match how many play positions the card sits in.
                 if (copiesInPlay != copiesInPlayPositions)
                 {
                     Debug.LogError(label + "[" + entry.Key + "] has " + copiesInPlay + " copies marked InPlay and sits in "

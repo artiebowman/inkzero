@@ -62,7 +62,7 @@ namespace InkZero.Overlay
             bool hasVersion = separatorIndex > 0 && versionStartIndex < cardName.Length;
             if (hasVersion)
             {
-                // 4a. Write the part before the separator in the name text, and the part after it in the version text.
+                // 4a. If the full name has a version, write the part before the separator in the name text, and the part after it in the version text.
                 // Substring cuts a piece out of a text.
                 _cardNameText.text = cardName.Substring(0, separatorIndex);
                 _cardVersionText.text = cardName.Substring(versionStartIndex);

@@ -37,7 +37,7 @@ namespace InkZero.Overlay
         private const int PipIconCount = 6;
 
         [Header("Looks")]
-        // Each prefab carries the look. DrawOverlay sets the size from the Layout settings.
+        // Each prefab carries the look. LayOnMat and StandBesideMat set the size from the Layout settings.
         [SerializeField] private OverlayRowView _overlayRowPrefab;
         // 1 is a solid background and 0 is no background.
         [Range(0f, 1f)]
@@ -74,7 +74,7 @@ namespace InkZero.Overlay
         [SerializeField] private float _countsStripGapMillimeters = 3f;
         // The strip has its own tilt, separate from the rows.
         [SerializeField] private float _countsStripTiltDegrees = 0f;
-        // How far the rows and the strip are drawn above the mat, so they don't flicker against the mat image.
+        // How far the rows and the strip are drawn above the mat, so the rows and the strip don't flicker against the mat image.
         [SerializeField] private float _drawLiftMillimeters = 1f;
         // The panel's width, and the tallest the panel should get before DrawPanel writes a line to the log.
         // 104.4 mm is the panel's width in the mock-up. 355.6 mm is the mat sheet's depth.
@@ -86,33 +86,33 @@ namespace InkZero.Overlay
         [SerializeField] private float _panelBottomHeightMillimeters = 30f;
 
         [Header("Nudge")]
-        // The Inspector can't set this below 0.1 mm, so a typed 0 can't make a slide press do nothing.
+        // The Inspector can't set the slide step below 0.1 mm, so a typed 0 can't make a slide press do nothing.
         [Min(0.1f)]
         [SerializeField] private float _slideStepMillimeters = 1f;
-        // The Inspector can't set this below 0.01 degrees, so a typed 0 can't make a turn press do nothing.
+        // The Inspector can't set the turn step below 0.01 degrees, so a typed 0 can't make a turn press do nothing.
         [Min(0.01f)]
         [SerializeField] private float _turnStepDegrees = 0.1f;
 
         [Header("Panel slide, turn and scale")]
         // How far one panel-slide press moves the panel, across the table or up and down.
-        // The Inspector can't set this below 0.1 mm, so a typed 0 can't make a panel-slide press do nothing.
+        // The Inspector can't set the panel slide step below 0.1 mm, so a typed 0 can't make a panel-slide press do nothing.
         [Min(0.1f)]
         [SerializeField] private float _panelSlideStepMillimeters = 10f;
         // How far one panel-turn press turns the panel.
-        // The Inspector can't set this below 0.1 degrees, so a typed 0 can't make a panel-turn press do nothing.
+        // The Inspector can't set the panel turn step below 0.1 degrees, so a typed 0 can't make a panel-turn press do nothing.
         [Min(0.1f)]
         [SerializeField] private float _panelTurnStepDegrees = 5f;
         // How far one panel-scale press grows or shrinks the panel, as a percent of the width in Panel Size.
-        // The Inspector can't set this below 1 percent, so a typed 0 can't make a panel-scale press do nothing.
+        // The Inspector can't set the panel scale step below 1 percent, so a typed 0 can't make a panel-scale press do nothing.
         [Min(1f)]
         [SerializeField] private float _panelScaleStepPercent = 5f;
 
         [Header("Corner spheres and marker marks")]
         [SerializeField] private GameObject _cornerSpherePrefab;
         [SerializeField] private GameObject _markerMarkPrefab;
-        // Marker mark 1 is drawn in this color, so it looks different from marks 2, 3 and 4.
+        // Marker mark 1 is drawn in this color, so mark 1 looks different from marks 2, 3 and 4.
         [SerializeField] private Color _markOneColor = Color.blue;
-        // The Inspector can't set this below 0.1 mm, so a typed 0 can't shrink the spheres and marks to nothing.
+        // The Inspector can't set the size below 0.1 mm, so a typed 0 can't shrink the spheres and marks to nothing.
         [Min(0.1f)]
         [SerializeField] private float _sphereAndMarkSizeMillimeters = 4f;
         [SerializeField] private bool _showSpheresAndMarks = true;
@@ -128,7 +128,7 @@ namespace InkZero.Overlay
         [SerializeField] private Transform[] _editorCorners = new Transform[4];
 #endif
 
-        // The four corner markers, at their average height. No code reads this list.
+        // The four corner markers, at their average height. No code reads _matCorners.
         // The list is kept for a corner pin, which isn't built for the demo.
         private List<Vector3> _matCorners = new List<Vector3>();
         private bool _isMatAnchored;
@@ -146,18 +146,18 @@ namespace InkZero.Overlay
         private int _slidePressCount;
         private int _turnPressCount;
         private int _pinCount;
-        // How far the panel is turned, in degrees, clockwise seen from above. TurnPanel changes it.
-        // ResetMatCorners leaves it as it is, since the angle belongs to the panel and not to the pin.
-        // ResetPanel sets it back to zero.
+        // How far the panel is turned, in degrees, clockwise seen from above. TurnPanel changes the angle.
+        // ResetMatCorners leaves the angle as it is, since the angle belongs to the panel and not to the pin.
+        // ResetPanel sets the angle back to zero.
         private float _panelTurnDegrees;
         // How far the panel has been slid from _panelOffsetMillimeters, in millimeters: across and down the sheet.
-        // SlidePanel changes it. ResetPanel sets it back to zero.
+        // SlidePanel changes the slide. ResetPanel sets the slide back to zero.
         private Vector2 _panelSlideMillimeters;
         // How far the panel has been slid up from _panelBottomHeightMillimeters, in millimeters.
-        // SlidePanel changes it. ResetPanel sets it back to zero.
+        // SlidePanel changes the slide up. ResetPanel sets the slide up back to zero.
         private float _panelSlideUpMillimeters;
         // How big the panel is drawn, as a percent of the width in _panelSizeMillimeters. 100 is the width as set.
-        // ScalePanel changes it. ResetPanel sets it back to 100.
+        // ScalePanel changes the percent. ResetPanel sets the percent back to 100.
         private float _panelScalePercent = 100f;
 
         /// <summary>
@@ -190,7 +190,9 @@ namespace InkZero.Overlay
                 Debug.LogError("OverlayDrawer: the marker mark prefab isn't set.");
             }
 
-            // 3. Check the prefab slots and the pip icons under "Looks".
+            // 3. Check the prefab slots, the pip icons and the thumbnail settings under "Looks":
+            // 3a. For the row prefab slot and the counts strip prefab slot, write a message to the log that names each one
+            // that's empty.
             // The drawing helpers stop with no log line when a slot is empty, so the empty slot is named here.
             if (_overlayRowPrefab == null)
             {
@@ -202,6 +204,8 @@ namespace InkZero.Overlay
                 Debug.LogError("OverlayDrawer: the counts strip prefab isn't set.");
             }
 
+            // 3b. If _pipIcons doesn't hold six icons, write a message to the log. Otherwise, for each icon that's empty,
+            // write a message to the log that names the icon's number and its CardZone.
             if (_pipIcons == null || _pipIcons.Length != PipIconCount)
             {
                 Debug.LogError("OverlayDrawer: the pip icons need " + PipIconCount + " slots, one for each CardZone.");
@@ -217,7 +221,8 @@ namespace InkZero.Overlay
                 }
             }
 
-            // 3c. Check the panel slots.
+            // 3c. For each of the three panel slots (_panelPrefab, _panelRowPrefab and _panelHeadingPrefab) that's empty,
+            // write a message to the log that names that slot.
             // DrawPanel stops with no log line when the panel or panel row slot is empty, so the empty slot is named here.
             if (_panelPrefab == null)
             {
@@ -235,15 +240,16 @@ namespace InkZero.Overlay
                 Debug.LogError("OverlayDrawer: the panel heading prefab isn't set.");
             }
 
-            // 3c. Check the thumbnail placeholder slot.
-            // FindThumbnail gives back nothing when the placeholder slot is empty, and the panel row's own gray tile shows.
-            // The message is a plain log line, not an error, since the gray tile is a look the panel can keep.
+            // 3d. If the thumbnail placeholder slot (_thumbnailPlaceholder) is empty, write a plain log line.
+            // When the placeholder slot is empty, FindThumbnail gives back nothing for a missing image,
+            // and the panel row's own gray tile shows.
+            // The message isn't an error, since the gray tile is a look the panel can keep.
             if (_thumbnailPlaceholder == null)
             {
                 Debug.Log("OverlayDrawer: the thumbnail placeholder isn't set, so a missing image shows the panel row's gray tile.");
             }
 
-            // 3d. Check the thumbnail folder setting.
+            // 3e. If the thumbnail folder setting (_thumbnailFolder) is empty, write a message to the log.
             // FindThumbnail gives back the placeholder for every card when the setting is empty, with no log line of its own.
             if (string.IsNullOrEmpty(_thumbnailFolder))
             {
@@ -362,7 +368,7 @@ namespace InkZero.Overlay
             }
 
             // 3. Keep a copy of the four corners as pinched, in _collectedCorners, for the corner spheres.
-            // It's a copy, so the corner collector emptying its list can't change _collectedCorners.
+            // The kept list is a copy, so the corner collector emptying its own list can't change the kept list.
             _collectedCorners = new List<Vector3>(corners);
 
             // 4. Measure the three distances on the corners: marker 1 to 2, 1 to 4 and 1 to 3 (the diagonal).
@@ -372,7 +378,7 @@ namespace InkZero.Overlay
             float diagonalBefore = Vector3.Distance(corners[0], corners[2]) * 1000f;
 
             // 5. Run AverageCornerHeights with the corners.
-            // The function gives back the corners at their average height, and hands the height offsets back
+            // AverageCornerHeights gives back the corners at their average height, and hands the height offsets back
             // through the out value.
             List<float> heightOffsetsMillimeters;
             List<Vector3> cornersAtAverageHeight = AverageCornerHeights(corners, out heightOffsetsMillimeters);
@@ -412,11 +418,11 @@ namespace InkZero.Overlay
 
             // 11c. Draw the short edge square to the long edge: level, at a right angle to it,
             // on the side where marker 4 was pinched, made one meter long.
-            // Crossing the room's straight up with the long edge gives a level direction at a right angle to it.
+            // Crossing the room's straight up with the long edge gives a level direction at a right angle to the long edge.
             _shortEdgeDirection = Vector3.Cross(Vector3.up, _longEdgeDirection).normalized;
 
-            // The dot product is below zero when that direction points to the other side from the pinched marker 4,
-            // and then it's turned around.
+            // The dot product is below zero when the short-edge direction points to the other side from the pinched marker 4,
+            // and then the short-edge direction is turned around.
             if (Vector3.Dot(_shortEdgeDirection, pinchedShortEdgeDirection) < 0f)
             {
                 _shortEdgeDirection = -_shortEdgeDirection;
@@ -495,7 +501,7 @@ namespace InkZero.Overlay
             // 3. Slide or turn, by the direction:
             if (isSlide)
             {
-                // 3a. If it's a slide: move the origin by _slideStepMillimeters (divided by 1000, for meters)
+                // 3a. If the direction is a slide: move the origin by _slideStepMillimeters (divided by 1000, for meters)
                 // along the long-edge, short-edge or straight-up direction, whichever way the direction says.
                 float slideStepMeters = _slideStepMillimeters / 1000f;
                 if (direction == "slide left")
@@ -532,7 +538,7 @@ namespace InkZero.Overlay
             }
             else
             {
-                // 3b. If it's a turn: turn both edge directions by _turnStepDegrees about the straight-up line
+                // 3b. If the direction is a turn: turn both edge directions by _turnStepDegrees about the straight-up line
                 // through the origin.
                 // A positive angle about the room's up direction is clockwise, seen from above.
                 // Multiplying a direction by a turn gives the turned direction.
@@ -548,7 +554,7 @@ namespace InkZero.Overlay
                 _turnPressCount += 1;
             }
 
-            // 4. Tell AppStatusText to run ShowStatusLine with the press counts, such as "nudge: 4 slides, 1 turn."
+            // 4. Tell AppStatusText to run ShowStatusLine with the press counts, such as "Nudge: 4 slides, 1 turn."
             string slideWord = "slides";
             if (_slidePressCount == 1)
             {
@@ -561,7 +567,7 @@ namespace InkZero.Overlay
                 turnWord = "turn";
             }
 
-            string line = "nudge: " + _slidePressCount + " " + slideWord + ", " + _turnPressCount + " " + turnWord + ".";
+            string line = "Nudge: " + _slidePressCount + " " + slideWord + ", " + _turnPressCount + " " + turnWord + ".";
             _appStatusText.ShowStatusLine(line);
 
             // 5. Write the NUDGE log line: the pin count, the direction, and both press counts.
@@ -602,7 +608,7 @@ namespace InkZero.Overlay
                 return;
             }
 
-            // 3. If the panel isn't showing, tell AppStatusText to run ShowStatusLine with "the panel isn't showing.",
+            // 3. If the panel isn't showing, tell AppStatusText to run ShowStatusLine with "The panel isn't showing.",
             // write a message to the log and stop.
             // The panel shows when the mat is anchored and the condition is OnPanel or Hybrid.
             // The message is white, since a stray press isn't a fault.
@@ -610,7 +616,7 @@ namespace InkZero.Overlay
                 && (placement == OverlayPlacement.OnPanel || placement == OverlayPlacement.Hybrid);
             if (!isPanelShowing)
             {
-                _appStatusText.ShowStatusLine("the panel isn't showing.");
+                _appStatusText.ShowStatusLine("The panel isn't showing.");
                 Debug.Log("OverlayDrawer: TurnPanel did nothing, since the panel isn't showing.");
                 return;
             }
@@ -628,8 +634,8 @@ namespace InkZero.Overlay
                 turnDirectionWord = "counterclockwise";
             }
 
-            // 5. Tell AppStatusText to run ShowStatusLine with how far the panel is turned, such as "panel turn: 10 degrees."
-            string line = "panel turn: " + _panelTurnDegrees + " degrees.";
+            // 5. Tell AppStatusText to run ShowStatusLine with how far the panel is turned, such as "Panel turn: 10 degrees."
+            string line = "Panel turn: " + _panelTurnDegrees + " degrees.";
             _appStatusText.ShowStatusLine(line);
 
             // 6. Write the PANEL TURN log line: the direction and the panel's new angle, in degrees.
@@ -666,7 +672,7 @@ namespace InkZero.Overlay
                 return;
             }
 
-            // 3. If the panel isn't showing, tell AppStatusText to run ShowStatusLine with "the panel isn't showing.",
+            // 3. If the panel isn't showing, tell AppStatusText to run ShowStatusLine with "The panel isn't showing.",
             // write a message to the log and stop.
             // The panel shows when the mat is anchored and the condition is OnPanel or Hybrid.
             // The message is white, since a stray press isn't a fault.
@@ -674,7 +680,7 @@ namespace InkZero.Overlay
                 && (placement == OverlayPlacement.OnPanel || placement == OverlayPlacement.Hybrid);
             if (!isPanelShowing)
             {
-                _appStatusText.ShowStatusLine("the panel isn't showing.");
+                _appStatusText.ShowStatusLine("The panel isn't showing.");
                 Debug.Log("OverlayDrawer: SlidePanel did nothing, since the panel isn't showing.");
                 return;
             }
@@ -708,11 +714,11 @@ namespace InkZero.Overlay
                 _panelSlideUpMillimeters -= _panelSlideStepMillimeters;
             }
 
-            // 5. Tell AppStatusText to run ShowStatusLine with where the panel is now, such as "panel at -180, 177.8, bottom 30."
+            // 5. Tell AppStatusText to run ShowStatusLine with where the panel is now, such as "Panel at -73, 177.8, bottom 30."
             // The three numbers are the values to type into Panel Offset and Panel Bottom Height to keep this place.
             Vector2 panelPlaceMillimeters = _panelOffsetMillimeters + _panelSlideMillimeters;
             float panelBottomMillimeters = _panelBottomHeightMillimeters + _panelSlideUpMillimeters;
-            string line = "panel at " + panelPlaceMillimeters.x + ", " + panelPlaceMillimeters.y
+            string line = "Panel at " + panelPlaceMillimeters.x + ", " + panelPlaceMillimeters.y
                 + ", bottom " + panelBottomMillimeters + ".";
             _appStatusText.ShowStatusLine(line);
 
@@ -752,7 +758,7 @@ namespace InkZero.Overlay
                 return;
             }
 
-            // 3. If the panel isn't showing, tell AppStatusText to run ShowStatusLine with "the panel isn't showing.",
+            // 3. If the panel isn't showing, tell AppStatusText to run ShowStatusLine with "The panel isn't showing.",
             // write a message to the log and stop.
             // The panel shows when the mat is anchored and the condition is OnPanel or Hybrid.
             // The message is white, since a stray press isn't a fault.
@@ -760,15 +766,15 @@ namespace InkZero.Overlay
                 && (placement == OverlayPlacement.OnPanel || placement == OverlayPlacement.Hybrid);
             if (!isPanelShowing)
             {
-                _appStatusText.ShowStatusLine("the panel isn't showing.");
+                _appStatusText.ShowStatusLine("The panel isn't showing.");
                 Debug.Log("OverlayDrawer: ScalePanel did nothing, since the panel isn't showing.");
                 return;
             }
 
             // 4. Add _panelScaleStepPercent to _panelScalePercent for bigger, or take it away for smaller.
-            // A bigger press has no upper limit.
+            // ScalePanel doesn't check for a largest size.
             // If a smaller press would leave less than one step, tell AppStatusText to run ShowStatusLine
-            // with "the panel can't get smaller.", write a message to the log and stop.
+            // with "The panel can't get smaller.", write a message to the log and stop.
             string scaleDirectionWord = "bigger";
             if (isBigger)
             {
@@ -778,7 +784,7 @@ namespace InkZero.Overlay
             {
                 if (_panelScalePercent - _panelScaleStepPercent < _panelScaleStepPercent)
                 {
-                    _appStatusText.ShowStatusLine("the panel can't get smaller.");
+                    _appStatusText.ShowStatusLine("The panel can't get smaller.");
                     Debug.Log("OverlayDrawer: ScalePanel did nothing, since the panel is at its smallest size.");
                     return;
                 }
@@ -787,10 +793,10 @@ namespace InkZero.Overlay
                 scaleDirectionWord = "smaller";
             }
 
-            // 5. Tell AppStatusText to run ShowStatusLine with the panel's new width, such as "panel width 109.6 mm, 105 percent."
+            // 5. Tell AppStatusText to run ShowStatusLine with the panel's new width, such as "Panel width 109.6 mm, 105 percent."
             // The width is the value to type into Panel Size's X to keep this size. F1 shows one decimal place.
             float panelWidthMillimeters = _panelSizeMillimeters.x * _panelScalePercent / 100f;
-            string line = "panel width " + panelWidthMillimeters.ToString("F1") + " mm, " + _panelScalePercent + " percent.";
+            string line = "Panel width " + panelWidthMillimeters.ToString("F1") + " mm, " + _panelScalePercent + " percent.";
             _appStatusText.ShowStatusLine(line);
 
             // 6. Write the PANEL SCALE log line: the direction, the panel's new width in millimeters, and the percent.
@@ -826,8 +832,8 @@ namespace InkZero.Overlay
             _panelTurnDegrees = 0f;
             _panelScalePercent = 100f;
 
-            // 3. Tell AppStatusText to run ShowStatusLine with "panel reset."
-            _appStatusText.ShowStatusLine("panel reset.");
+            // 3. Tell AppStatusText to run ShowStatusLine with "Panel reset."
+            _appStatusText.ShowStatusLine("Panel reset.");
 
             // 4. Write the PANEL RESET log line.
             Debug.Log("PANEL RESET | at " + _panelOffsetMillimeters.x + ", " + _panelOffsetMillimeters.y
@@ -845,7 +851,7 @@ namespace InkZero.Overlay
         /// <summary>
         /// SwitchGuides hides the corner spheres, the marker marks and the status text, or shows them again.
         /// </summary>
-        // Example: the first press hides the four spheres, the four marks and the status text. The next press shows them again.
+        // Example: the first press hides the four spheres, the four marks and the status text. The next press shows the guides again.
         // "Guides" is the word for these three together, as in Photoshop and After Effects.
         public void SwitchGuides()
         {
@@ -859,14 +865,14 @@ namespace InkZero.Overlay
             // 2. Turn _showSpheresAndMarks off when it's on, and on when it's off.
             _showSpheresAndMarks = !_showSpheresAndMarks;
 
-            // 3. Tell AppStatusText to run ShowStatusLine with "guides: hidden." or "guides: showing."
+            // 3. Tell AppStatusText to run ShowStatusLine with "Guides: hidden." or "Guides: showing."
             string showWord = "hidden";
             if (_showSpheresAndMarks)
             {
                 showWord = "showing";
             }
 
-            _appStatusText.ShowStatusLine("guides: " + showWord + ".");
+            _appStatusText.ShowStatusLine("Guides: " + showWord + ".");
 
             // 4. Tell AppStatusText to run ShowStatusText when the guides are showing, or HideStatusText when the guides are hidden.
             if (_showSpheresAndMarks)
@@ -930,8 +936,8 @@ namespace InkZero.Overlay
             }
 
             // 2. Keep a copy of the rows, and keep the counts, in _keptOverlayRows and _keptGameCounts,
-            // so they can be drawn again after the corner markers are placed, or after a nudge.
-            // This comes before the anchor check, so a state loaded before the pin shows after the pin.
+            // so the rows and counts can be drawn again after the corner markers are placed, or after a nudge.
+            // Step 2 comes before the anchor check, so a state loaded before the pin shows after the pin.
             _keptOverlayRows = new List<OverlayRow>(overlayRows);
             _keptGameCounts = gameCounts;
 
@@ -982,7 +988,7 @@ namespace InkZero.Overlay
                 panelRowCount = DrawPanel(overlayRows, gameCounts);
             }
 
-            // 7. Write the DRAW line: the condition, the rows drawn on the mat, the rows drawn in the panel,
+            // 7. Write one DRAW line to the log: the condition, how many rows went on the mat, how many went in the panel,
             // and the five counts.
             Debug.Log("DRAW for " + placement + ": " + matRowCount + " rows on the mat, "
                 + panelRowCount + " rows in the panel"
@@ -1071,7 +1077,7 @@ namespace InkZero.Overlay
                 // 3a. Note the corner's height minus the average, in millimeters (times 1000).
                 heightOffsetsMillimeters.Add((corner.y - averageHeight) * 1000f);
 
-                // 3b. Add it to a new list, at the average height.
+                // 3b. Add the corner to a new list, at the average height.
                 cornersAtAverageHeight.Add(new Vector3(corner.x, averageHeight, corner.z));
             }
 
@@ -1085,7 +1091,7 @@ namespace InkZero.Overlay
         private void DrawSpheresAndMarks()
         {
             // 1. Clear the spheres and marks drawn last time.
-            // This comes before the guard, so the old ones are cleared even when nothing new is drawn.
+            // Step 1 comes before the guards, so the old spheres and marks are cleared even when nothing new is drawn.
             foreach (GameObject sphereOrMark in _drawnSpheresAndMarks)
             {
                 Destroy(sphereOrMark);
@@ -1094,7 +1100,8 @@ namespace InkZero.Overlay
             _drawnSpheresAndMarks.Clear();
 
             // 2. If the show setting is off, or the mat isn't anchored, stop.
-            // No log line, since a show setting that's off is expected.
+            // No log line, since a show setting that's off is expected, and SwitchGuides can run DrawSpheresAndMarks
+            // before the mat is anchored.
             if (!_showSpheresAndMarks || !_isMatAnchored)
             {
                 return;
@@ -1132,7 +1139,7 @@ namespace InkZero.Overlay
 
             for (int markerIndex = 0; markerIndex < markerPositionsMillimeters.Length; markerIndex++)
             {
-                // 5a. Run TryConvertMatToRoom with that position.
+                // 5a. Run TryConvertMatToRoom with the marker position.
                 Vector3 roomPoint;
                 bool isConverted = TryConvertMatToRoom(markerPositionsMillimeters[markerIndex], out roomPoint);
 
@@ -1287,7 +1294,7 @@ namespace InkZero.Overlay
         private bool LayOnMat(Transform drawnTransform, Vector2 centerMillimeters, Vector2 sizeMillimeters, float tiltDegrees)
         {
             // 1. If the object has no RectTransform, or its prefab has no width, write a message to the log and give back no.
-            // A RectTransform is the transform a canvas object has. It adds a width and a height.
+            // A RectTransform is the transform a canvas object has. A RectTransform adds a width and a height.
             RectTransform rectTransform = drawnTransform as RectTransform;
             if (rectTransform == null || rectTransform.sizeDelta.x <= 0f)
             {
@@ -1303,7 +1310,8 @@ namespace InkZero.Overlay
                 return false;
             }
 
-            // 3. Move the object to the room point, lifted by _drawLiftMillimeters (divided by 1000, for meters).
+            // 3. Move the object to the room point, lifted by _drawLiftMillimeters (divided by 1000, for meters)
+            // along _roomUpDirection.
             rectTransform.position = roomPoint + _roomUpDirection * (_drawLiftMillimeters / 1000f);
 
             // 4. Turn the object so it lies on the mat and its text reads left to right for the player.
@@ -1356,7 +1364,7 @@ namespace InkZero.Overlay
 
             // 4. Run StandBesideMat with the panel, its bottom center and its width.
             // The bottom center is _panelOffsetMillimeters plus _panelSlideMillimeters, the slide from SlidePanel.
-            // The width is the width in _panelSizeMillimeters times _panelScalePercent, the scale from ScalePanel.
+            // The width is the width in _panelSizeMillimeters times _panelScalePercent divided by 100, the scale from ScalePanel.
             // If StandBesideMat gives back no, remove the panel and give back zero.
             bool isStoodBesideMat = StandBesideMat(panelView.transform, _panelOffsetMillimeters + _panelSlideMillimeters,
                 _panelSizeMillimeters.x * _panelScalePercent / 100f);
@@ -1373,7 +1381,7 @@ namespace InkZero.Overlay
             // The headings and rows are made inside the panel, so the headings and rows clear with the panel.
             _drawnObjects.Add(panelView.gameObject);
 
-            // 7. For each row, in the order CountingEngine gave them:
+            // 7. For each row, in the order CountingEngine gave the rows:
             int panelRowCount = 0;
 
             // The card type of the last heading made. The question mark lets lastHeadingCardType hold nothing,
@@ -1381,8 +1389,8 @@ namespace InkZero.Overlay
             CardType? lastHeadingCardType = null;
             foreach (OverlayRow overlayRow in overlayRows)
             {
-                // 7a. If the heading slot is filled and the row's card type is new, make a heading from the heading prefab
-                // at the bottom of the panel's row column, and write the card type's name with an "s" added.
+                // 7a. If the heading slot is filled, the row has a card and the row's card type is new, make a heading
+                // from the heading prefab at the bottom of the panel's row column, and write the card type's name with an "s" added.
                 // Example: "Characters".
                 // A card type is new when no heading has been made yet, or when the card type differs from the last heading's type.
                 if (_panelHeadingPrefab != null && overlayRow != null && overlayRow.card != null)
@@ -1404,14 +1412,14 @@ namespace InkZero.Overlay
                 // 7c. Tell PanelRowView to run ShowPanelRow with the row, the pip icons and the background opacity.
                 panelRowView.ShowPanelRow(overlayRow, _pipIcons, _rowBackgroundOpacity);
 
-                // 7d. Run FindThumbnail with the card's full name.
+                // 7d. If the row has a card, run FindThumbnail with the card's full name.
                 // ShowPanelRow has already named a row with no card in the log, so DrawPanel skips that row
                 // and the row keeps its gray tile.
                 if (overlayRow != null && overlayRow.card != null)
                 {
                     Sprite thumbnail = FindThumbnail(overlayRow.card.cardName);
 
-                    // 7e. Tell PanelRowView to run ShowThumbnail with the image FindThumbnail gives back.
+                    // 7e. If the row has a card, tell PanelRowView to run ShowThumbnail with the image FindThumbnail gives back.
                     panelRowView.ShowThumbnail(thumbnail);
                 }
 
@@ -1419,10 +1427,9 @@ namespace InkZero.Overlay
                 panelRowCount += 1;
             }
 
-            // 8. If the panel is taller than the height in _panelSizeMillimeters, write a message to the log
-            // with both heights, in millimeters. The panel still draws.
-            // The height in _panelSizeMillimeters is scaled by _panelScalePercent, like the width,
-            // so a scaled panel is checked against a limit of the same scale.
+            // 8. If the panel is taller than the height in _panelSizeMillimeters, scaled by _panelScalePercent the same as the width,
+            // write a message to the log with both heights, in millimeters. The panel still draws.
+            // The limit is scaled with the panel, so a panel scaled up is allowed to be taller before the log line is written.
             // The height is read only after Unity has laid out the rows, so the layout is rebuilt first.
             // The panel's height in millimeters is its height in canvas units, times its scale, times 1000.
             RectTransform panelRectTransform = panelView.transform as RectTransform;
@@ -1463,18 +1470,18 @@ namespace InkZero.Overlay
             }
 
             // 3. Move the panel to the room point, raised by _panelBottomHeightMillimeters plus _panelSlideUpMillimeters
-            // (divided by 1000, for meters).
+            // (divided by 1000, for meters) along _roomUpDirection.
             // The panel's pivot is the middle of its bottom edge, so its bottom edge sits at that height
             // and the panel grows upward.
             rectTransform.position = roomPoint
                 + _roomUpDirection * ((_panelBottomHeightMillimeters + _panelSlideUpMillimeters) / 1000f);
 
             // 4. Turn the panel:
-            // 4a. Turn it so it stands upright and faces the player's seat.
+            // 4a. Turn the panel so it stands upright and faces the player's seat.
             // The panel's back points along the short edge, away from the player.
             // The top of its text points along the room's up direction.
             // The stored short edge is used, so the panel turns with the mat after a nudge. There's no tilt.
-            // 4b. Then turn it by _panelTurnDegrees about the room's up direction. At 0 nothing changes.
+            // 4b. Then turn the panel by _panelTurnDegrees about the room's up direction. At 0 nothing changes.
             // The turn is applied after the look rotation, and the panel's pivot is the middle of its bottom edge,
             // so the panel turns in place.
             Quaternion facingTurn = Quaternion.LookRotation(_shortEdgeDirection, _roomUpDirection);
@@ -1518,17 +1525,39 @@ namespace InkZero.Overlay
             // The path is the folder's name, a slash and the card's full name, with no file extension.
             Sprite thumbnail = Resources.Load<Sprite>(_thumbnailFolder + "/" + cardName);
 
-            // 4. If there's no image by that name, write a message to the log that names the card, in brackets,
+            // 4. If there's no image named the card's full name, write a message to the log that names the card, in brackets,
             // give back the placeholder and stop.
             // The brackets make a stray space at either end of the name easy to see.
             if (thumbnail == null)
             {
-                Debug.Log("OverlayDrawer: no thumbnail for [" + cardName + "], so the placeholder shows.");
+                Debug.Log("OverlayDrawer: no thumbnail for [" + cardName + "], so the placeholder or gray tile shows.");
                 return _thumbnailPlaceholder;
             }
 
             // 5. Give back the image.
             return thumbnail;
+        }
+
+        /// <summary>
+        /// CornerPinMat stands in for the corner pin, which isn't built.
+        /// </summary>
+        // The corner pin would place each MatPosition from all four corner markers at their average height,
+        // so marker 3 is pinned too. Nothing runs CornerPinMat in this build.
+        private void CornerPinMat()
+        {
+            // 1. Write a line to the log that says CornerPinMat isn't built for the demo.
+            Debug.Log("OverlayDrawer: CornerPinMat isn't built for the demo.");
+        }
+
+        /// <summary>
+        /// DownloadThumbnails stands in for the thumbnail download, which isn't built.
+        /// </summary>
+        // The thumbnail download would fetch each card's image from Lorcast by card name while the app runs.
+        // In this build the card images are downloaded ahead of time and built in. Nothing runs DownloadThumbnails in this build.
+        private void DownloadThumbnails()
+        {
+            // 1. Write a line to the log that says DownloadThumbnails isn't built for the demo.
+            Debug.Log("OverlayDrawer: DownloadThumbnails isn't built for the demo.");
         }
     }
 }

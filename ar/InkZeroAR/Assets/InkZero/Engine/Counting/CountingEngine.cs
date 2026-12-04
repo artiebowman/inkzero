@@ -72,7 +72,7 @@ namespace InkZero.Engine.Counting
             // 4. For each card in the deck list:
             foreach (Card card in gameState.deckList)
             {
-                // 4a. Start a new row for that card.
+                // 4a. Start a new row for the card.
                 OverlayRow overlayRow = new OverlayRow();
                 overlayRow.card = card;
 
@@ -85,7 +85,7 @@ namespace InkZero.Engine.Counting
                     continue;
                 }
 
-                // The pips are a copy of the zones, so sorting them can't change GameState.
+                // The pips are a copy of the zones, so sorting the pips can't change GameState.
                 overlayRow.pips = new List<CardZone>(zonesOfCopies);
 
                 // 4c. Sort the row's pips into the CardZone order.
@@ -119,7 +119,7 @@ namespace InkZero.Engine.Counting
                 }
 
                 // 4g. For the row's chance, check whether unseen cards is zero or below.
-                // If it is, the chance stays empty. Step 3b has already logged the zero once for the state.
+                // If unseen cards is zero or below, the chance stays empty. Step 3b has already logged the zero once for the state.
                 if (unseenCards > 0)
                 {
                     // (float) makes one side a decimal first. Two whole numbers divided give a whole number,
@@ -129,7 +129,7 @@ namespace InkZero.Engine.Counting
 
                 // 4h. Collect the mat positions where the card's InPlay copies sit, from cardZones and positionOnMat,
                 // into a new list.
-                // This step reads GameState's own zones, not the sorted pips,
+                // Step 4h reads GameState's own zones, not the sorted pips,
                 // so each copy's zone lines up with its position.
                 List<MatPosition> positionsOfCopies;
                 bool hasPositions = gameState.positionOnMat.TryGetValue(card.cardName, out positionsOfCopies);
@@ -165,7 +165,7 @@ namespace InkZero.Engine.Counting
             foreach (OverlayRow overlayRow in overlayRows)
             {
                 // 6a. Write one ROW line to the log.
-                // The row doesn't keep its unseen copies, so they are counted again from its pips.
+                // The row doesn't keep its unseen copies, so the unseen copies are counted again from the row's pips.
                 int unseenCopies = 0;
                 foreach (CardZone pip in overlayRow.pips)
                 {
@@ -207,7 +207,7 @@ namespace InkZero.Engine.Counting
             return overlayRows;
         }
 
-        // The order of two rows in the panel: card type, then ink cost, then the card's name.
+        // ComparePanelOrder compares two rows in the panel's order: card type, then ink cost, then the card's name.
         // ComparePanelOrder gives back a number below zero when the first row comes first,
         // and above zero when the second row comes first.
         private int ComparePanelOrder(OverlayRow firstRow, OverlayRow secondRow)
