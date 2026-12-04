@@ -53,5 +53,40 @@ namespace InkZero.Overlay
             // 5. Show the lines.
             _textComponent.text = string.Join("\n", _linesShown);
         }
+
+        /// <summary>
+        /// HideStatusText hides the text box.
+        /// </summary>
+        // Example: the text box leaves the player's view for a demo video.
+        // ShowStatusLine still adds each new line while the text box is hidden.
+        public void HideStatusText()
+        {
+            // 1. If the text component isn't linked, write a message to the log and stop.
+            if (_textComponent == null)
+            {
+                Debug.LogError("AppStatusText: the text component isn't linked.");
+                return;
+            }
+
+            // 2. Switch the text component off, so the text isn't drawn.
+            _textComponent.enabled = false;
+        }
+
+        /// <summary>
+        /// ShowStatusText shows the text box again after HideStatusText hid it.
+        /// </summary>
+        // Example: the text box comes back with the lines added while it was hidden.
+        public void ShowStatusText()
+        {
+            // 1. If the text component isn't linked, write a message to the log and stop.
+            if (_textComponent == null)
+            {
+                Debug.LogError("AppStatusText: the text component isn't linked.");
+                return;
+            }
+
+            // 2. Switch the text component on, so the text is drawn.
+            _textComponent.enabled = true;
+        }
     }
 }

@@ -1126,7 +1126,7 @@
                     "priority": 0
                 },
                 {
-                    "name": "TurnPanelClockwise",
+                    "name": "SwitchMatAndPanel",
                     "type": "Button",
                     "id": "7c1f0c35-0a51-4c35-9a10-c35000000001",
                     "expectedControlType": "",
@@ -1136,9 +1136,39 @@
                     "priority": 0
                 },
                 {
-                    "name": "TurnPanelCounterclockwise",
+                    "name": "SwitchGuides",
                     "type": "Button",
                     "id": "7c1f0c35-0a51-4c35-9a10-c35000000003",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "ScalePanelBigger",
+                    "type": "Button",
+                    "id": "7c1f0c35-0a51-4c35-9a10-c36000000001",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "ScalePanelSmaller",
+                    "type": "Button",
+                    "id": "7c1f0c35-0a51-4c35-9a10-c36000000003",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "SwitchButtonLock",
+                    "type": "Button",
+                    "id": "7c1f0c35-0a51-4c35-9a10-c36000000005",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -1205,7 +1235,7 @@
                 {
                     "name": "",
                     "id": "7160bb46-bfa8-4610-8f16-aa2d41589c74",
-                    "path": "<XRController>{LeftHand}/secondaryButton",
+                    "path": "<XRController>{RightHand}/secondaryButton",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -1216,7 +1246,7 @@
                 {
                     "name": "",
                     "id": "f7b5dd96-03aa-4723-b711-d60c99f1c4fd",
-                    "path": "<XRController>{LeftHand}/primaryButton",
+                    "path": "<XRController>{RightHand}/primaryButton",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -1271,22 +1301,55 @@
                 {
                     "name": "",
                     "id": "7c1f0c35-0a51-4c35-9a10-c35000000002",
-                    "path": "<XRController>{RightHand}/secondaryButton",
+                    "path": "<XRController>{RightHand}/grip",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "TurnPanelClockwise",
+                    "action": "SwitchMatAndPanel",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
                 {
                     "name": "",
                     "id": "7c1f0c35-0a51-4c35-9a10-c35000000004",
-                    "path": "<XRController>{RightHand}/primaryButton",
+                    "path": "<XRController>{LeftHand}/thumbstickClicked",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "TurnPanelCounterclockwise",
+                    "action": "SwitchGuides",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "7c1f0c35-0a51-4c35-9a10-c36000000002",
+                    "path": "<XRController>{LeftHand}/thumbstick/right",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ScalePanelBigger",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "7c1f0c35-0a51-4c35-9a10-c36000000004",
+                    "path": "<XRController>{LeftHand}/thumbstick/left",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ScalePanelSmaller",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "7c1f0c35-0a51-4c35-9a10-c36000000006",
+                    "path": "<XRController>{LeftHand}/grip",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "SwitchButtonLock",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

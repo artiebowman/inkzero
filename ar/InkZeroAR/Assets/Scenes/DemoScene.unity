@@ -250,7 +250,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: -0.18, y: -0.35}
+  m_AnchoredPosition: {x: -0.15, y: -0.3}
   m_SizeDelta: {x: 240, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &174265719
@@ -384,10 +384,11 @@ MonoBehaviour:
   _countsStripTiltDegrees: 0
   _drawLiftMillimeters: 1
   _panelSizeMillimeters: {x: 261, y: 889}
-  _panelOffsetMillimeters: {x: -190, y: 177.8}
+  _panelOffsetMillimeters: {x: -190, y: 157.8}
   _panelBottomHeightMillimeters: 30
   _slideStepMillimeters: 1
   _turnStepDegrees: 0.1
+  _panelSlideStepMillimeters: 10
   _panelTurnStepDegrees: 5
   _cornerSpherePrefab: {fileID: 9061757929029983474, guid: 9900b32ee7ee04a3db52ef1a106f1601, type: 3}
   _markerMarkPrefab: {fileID: 4500883168145356116, guid: c3abb914e8f5f41eabcee9d6f2ee507d, type: 3}

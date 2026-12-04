@@ -43,6 +43,15 @@ namespace InkZero.Perception.BoardStates
         [Min(0.1f)]
         [SerializeField] private float _holdSeconds = 1f;
 
+        // Whether the slide, turn and reset buttons are switched to the panel.
+        // When _isSwitchedToPanel is off, the slide, turn and reset buttons work on the mat.
+        // A "switch to panel" or "switch to mat" word sets _isSwitchedToPanel.
+        private bool _isSwitchedToPanel;
+
+        // Whether the slide, turn, scale and reset buttons are locked, so a stray press changes nothing.
+        // A "lock buttons" or "unlock buttons" word sets _areButtonsLocked.
+        private bool _areButtonsLocked;
+
         // The button map. Each action name matches an action in the project-wide Input System actions.
         // new MapButton { key = Key.R } makes a MapButton and sets its fields in the same line.
         private List<MapButton> _buttonMap = new List<MapButton>
@@ -56,11 +65,14 @@ namespace InkZero.Perception.BoardStates
             new MapButton { actionName = "SlideDown", key = Key.S, commandWord = "slide down" },
             new MapButton { actionName = "TurnClockwise", key = Key.E, commandWord = "turn clockwise" },
             new MapButton { actionName = "TurnCounterclockwise", key = Key.Q, commandWord = "turn counterclockwise" },
-            new MapButton { actionName = "TurnPanelClockwise", key = Key.C, commandWord = "turn panel clockwise" },
-            new MapButton { actionName = "TurnPanelCounterclockwise", key = Key.Z, commandWord = "turn panel counterclockwise" },
-            // The two switch buttons have no fixed word. Update makes each one's word at the press.
+            new MapButton { actionName = "ScalePanelBigger", key = Key.D, commandWord = "scale panel bigger" },
+            new MapButton { actionName = "ScalePanelSmaller", key = Key.A, commandWord = "scale panel smaller" },
+            new MapButton { actionName = "SwitchGuides", key = Key.H, commandWord = "switch guides", isHold = true },
+            // The next four switch buttons have no fixed word. Update makes each one's word at the press.
             new MapButton { actionName = "SwitchCondition", key = Key.V },
-            new MapButton { actionName = "SwitchBoardState", key = Key.B, isHold = true }
+            new MapButton { actionName = "SwitchBoardState", key = Key.B, isHold = true },
+            new MapButton { actionName = "SwitchMatAndPanel", key = Key.G },
+            new MapButton { actionName = "SwitchButtonLock", key = Key.L }
         };
 
         /// <summary>
@@ -214,8 +226,76 @@ namespace InkZero.Perception.BoardStates
                         command = "load 1";
                     }
                 }
+                else if (button.actionName == "SwitchMatAndPanel")
+                {
+                    // The switch-mat-and-panel button sends "switch to panel" or "switch to mat",
+                    // whichever one the buttons aren't switched to.
+                    command = "switch to panel";
+                    if (_isSwitchedToPanel)
+                    {
+                        command = "switch to mat";
+                    }
+                }
+                else if (button.actionName == "SwitchButtonLock")
+                {
+                    // The switch-button-lock button sends "lock buttons" or "unlock buttons", whichever changes the lock.
+                    command = "lock buttons";
+                    if (_areButtonsLocked)
+                    {
+                        command = "unlock buttons";
+                    }
+                }
 
-                // 2d. Run OnLaptopCommand with that word.
+                // 2d. When the buttons are switched to the panel, add "panel" to a reset, slide or turn word,
+                // so the word names the panel.
+                // Example: "slide left" becomes "slide panel left", and "reset" becomes "reset panel".
+                // "slide " is six characters and "turn " is five, so the rest of the word starts at place 6 for slide
+                // and place 5 for turn.
+                if (_isSwitchedToPanel)
+                {
+                    if (command == "reset")
+                    {
+                        command = "reset panel";
+                    }
+                    else if (command.StartsWith("slide "))
+                    {
+                        command = "slide panel " + command.Substring(6);
+                    }
+                    else if (command.StartsWith("turn "))
+                    {
+                        command = "turn panel " + command.Substring(5);
+                    }
+                }
+
+                // 2e. If the buttons are locked and the command word is a reset, slide, turn or scale word,
+                // tell AppStatusText to run ShowStatusLine with "buttons locked.", and go on to the next button.
+                // The lock stops a press on the reset, slide, turn and scale buttons from changing the mat or the panel.
+                bool isLockableWord = command == "reset" || command == "reset panel" || command.StartsWith("slide ")
+                    || command.StartsWith("turn ") || command.StartsWith("scale ");
+                if (_areButtonsLocked && isLockableWord)
+                {
+                    if (_appStatusText != null)
+                    {
+                        _appStatusText.ShowStatusLine("buttons locked.");
+                    }
+
+                    continue;
+                }
+
+                // 2f. If it's a panel-scale word and the buttons are switched to the mat, tell AppStatusText to run
+                // ShowStatusLine with "switch to the panel to scale the panel.", and go on to the next button.
+                // The mat keeps its printed size, so a scale button works on the panel alone.
+                if (command.StartsWith("scale panel ") && !_isSwitchedToPanel)
+                {
+                    if (_appStatusText != null)
+                    {
+                        _appStatusText.ShowStatusLine("switch to the panel to scale the panel.");
+                    }
+
+                    continue;
+                }
+
+                // 2g. Run OnLaptopCommand with that word.
                 OnLaptopCommand(command);
             }
         }
@@ -233,26 +313,35 @@ namespace InkZero.Perception.BoardStates
                 return;
             }
 
-            // 1b. It isn't one of the seven kinds.
-            // A panel-turn word starts with "turn", like the mat's two turn words.
-            // The code checks for a panel-turn word first, so a panel-turn word never counts as a nudge.
+            // 1b. It isn't one of the thirteen kinds.
+            // A panel-slide or panel-turn word starts with "slide" or "turn", like the mat's nudge words.
+            // The nudge check leaves out a panel word, so a panel word never counts as a nudge.
             bool isReset = command == "reset";
+            bool isPanelReset = command == "reset panel";
+            bool isPanelSlide = command == "slide panel" || command.StartsWith("slide panel ");
             bool isPanelTurn = command == "turn panel" || command.StartsWith("turn panel ");
-            bool isNudge = !isPanelTurn && (command == "slide" || command.StartsWith("slide ")
+            bool isPanelScale = command == "scale panel" || command.StartsWith("scale panel ");
+            bool isNudge = !isPanelSlide && !isPanelTurn && (command == "slide" || command.StartsWith("slide ")
                 || command == "turn" || command.StartsWith("turn "));
+            bool isSwitchTo = command == "switch to" || command.StartsWith("switch to ");
+            bool isButtonLock = command == "lock buttons" || command == "unlock buttons";
+            bool isGuides = command == "switch guides";
             bool isLoad = command == "load" || command.StartsWith("load ");
             bool isNext = command == "next";
             bool isPrevious = command == "previous";
             bool isPlacement = command == "placement" || command.StartsWith("placement ");
-            if (!isReset && !isNudge && !isPanelTurn && !isLoad && !isNext && !isPrevious && !isPlacement)
+            if (!isReset && !isPanelReset && !isNudge && !isPanelSlide && !isPanelTurn && !isPanelScale && !isSwitchTo && !isButtonLock && !isGuides
+                && !isLoad && !isNext && !isPrevious && !isPlacement)
             {
                 Debug.LogError("LaptopController: unknown command \"" + command + "\".");
                 return;
             }
 
             // 1c. It has a bad value: a "load" with no whole number after it, a placement word that isn't one of
-            // the four conditions, a nudge word whose direction isn't one of the eight, or a panel-turn word
-            // whose direction isn't one of the two.
+            // the four conditions, a nudge word whose direction isn't one of the eight, a panel-slide word
+            // whose direction isn't one of the six, a panel-turn word whose direction isn't one of the two,
+            // a panel-scale word that isn't bigger or smaller,
+            // or a switch-to word that doesn't name the mat or the panel.
             // int.TryParse gives back false for a word that isn't a whole number. It doesn't stop with an error.
             // "load " is five characters, so the number starts at place 5.
             int loadNumber = 0;
@@ -291,8 +380,29 @@ namespace InkZero.Perception.BoardStates
                 return;
             }
 
-            // 1d. OverlayDrawer isn't linked. Each of the seven kinds ends in a call to OverlayDrawer.
-            if (_overlayDrawer == null)
+            bool isPanelSlideDirection = command == "slide panel left" || command == "slide panel right"
+                || command == "slide panel away" || command == "slide panel closer"
+                || command == "slide panel up" || command == "slide panel down";
+            if (isPanelSlide && !isPanelSlideDirection)
+            {
+                Debug.LogError("LaptopController: \"" + command + "\" isn't one of the panel-slide directions.");
+                return;
+            }
+
+            if (isPanelScale && command != "scale panel bigger" && command != "scale panel smaller")
+            {
+                Debug.LogError("LaptopController: \"" + command + "\" isn't one of the panel-scale directions.");
+                return;
+            }
+
+            if (isSwitchTo && command != "switch to mat" && command != "switch to panel")
+            {
+                Debug.LogError("LaptopController: \"" + command + "\" doesn't name the mat or the panel.");
+                return;
+            }
+
+            // 1d. OverlayDrawer isn't linked. Every kind but a switch-to word and a lock word ends in a call to OverlayDrawer.
+            if (!isSwitchTo && !isButtonLock && _overlayDrawer == null)
             {
                 Debug.LogError("LaptopController: \"" + command + "\" needs the overlay drawer linked.");
                 return;
@@ -304,6 +414,13 @@ namespace InkZero.Perception.BoardStates
             {
                 Debug.LogError("LaptopController: \"" + command
                     + "\" needs the game state, the counting engine and the status text linked.");
+                return;
+            }
+
+            // 1f. It's a switch-to word or a lock word, and AppStatusText isn't linked.
+            if ((isSwitchTo || isButtonLock) && _appStatusText == null)
+            {
+                Debug.LogError("LaptopController: \"" + command + "\" needs the status text linked.");
                 return;
             }
 
@@ -345,8 +462,8 @@ namespace InkZero.Perception.BoardStates
                 return;
             }
 
-            // 8. If it's a nudge word or a panel-turn word:
-            if (isNudge || isPanelTurn)
+            // 8. If it's a nudge word or one of the four panel words:
+            if (isNudge || isPanelSlide || isPanelTurn || isPanelScale || isPanelReset)
             {
                 // 8a. If it's a nudge word, tell OverlayDrawer to run NudgeMat with that direction.
                 if (isNudge)
@@ -354,21 +471,90 @@ namespace InkZero.Perception.BoardStates
                     _overlayDrawer.NudgeMat(command);
                 }
 
-                // 8b. If it's a panel-turn word, tell OverlayDrawer to run TurnPanel with that direction.
+                // 8b. If it's a panel-slide word, tell OverlayDrawer to run SlidePanel with that direction.
+                if (isPanelSlide)
+                {
+                    _overlayDrawer.SlidePanel(command);
+                }
+
+                // 8c. If it's a panel-turn word, tell OverlayDrawer to run TurnPanel with that direction.
                 if (isPanelTurn)
                 {
                     _overlayDrawer.TurnPanel(command);
                 }
 
-                // 8c. Stop.
-                // Steps 9 and 10 don't run, the same as after a reset.
+                // 8d. If it's a panel-scale word, tell OverlayDrawer to run ScalePanel with that direction.
+                if (isPanelScale)
+                {
+                    _overlayDrawer.ScalePanel(command);
+                }
+
+                // 8e. If it's "reset panel", tell OverlayDrawer to run ResetPanel.
+                if (isPanelReset)
+                {
+                    _overlayDrawer.ResetPanel();
+                }
+
+                // 8f. Stop.
+                // Steps 9 to 13 don't run, the same as after a reset.
                 return;
             }
 
-            // 9. Run RefreshOverlay: build the rows, read the five counts, and run DrawOverlay.
+            // 9. If it's a switch-to word:
+            if (isSwitchTo)
+            {
+                // 9a. Turn _isSwitchedToPanel on for "switch to panel", and off for "switch to mat".
+                _isSwitchedToPanel = command == "switch to panel";
+
+                // 9b. Tell AppStatusText to run ShowStatusLine with "buttons switched to the panel."
+                // or "buttons switched to the mat."
+                string switchLine = "buttons switched to the mat.";
+                if (_isSwitchedToPanel)
+                {
+                    switchLine = "buttons switched to the panel.";
+                }
+
+                _appStatusText.ShowStatusLine(switchLine);
+                Debug.Log("LaptopController: " + switchLine);
+
+                // 9c. Stop.
+                return;
+            }
+
+            // 10. If it's "switch guides":
+            if (isGuides)
+            {
+                // 10a. Tell OverlayDrawer to run SwitchGuides.
+                _overlayDrawer.SwitchGuides();
+
+                // 10b. Stop.
+                return;
+            }
+
+            // 11. If it's a lock word:
+            if (isButtonLock)
+            {
+                // 11a. Turn _areButtonsLocked on for "lock buttons", and off for "unlock buttons".
+                _areButtonsLocked = command == "lock buttons";
+
+                // 11b. Tell AppStatusText to run ShowStatusLine with "buttons locked." or "buttons unlocked."
+                string lockLine = "buttons unlocked.";
+                if (_areButtonsLocked)
+                {
+                    lockLine = "buttons locked.";
+                }
+
+                _appStatusText.ShowStatusLine(lockLine);
+                Debug.Log("LaptopController: " + lockLine);
+
+                // 11c. Stop.
+                return;
+            }
+
+            // 12. Run RefreshOverlay: build the rows, read the five counts, and run DrawOverlay.
             RefreshOverlay();
 
-            // 10. Tell AppStatusText to run ShowStatusLine with one line that says what is showing now:
+            // 13. Tell AppStatusText to run ShowStatusLine with one line that says what is showing now:
             // the state number, read from GameState's boardStateNumber, and the condition, read from OverlayDrawer's placement.
             // Example: "State 1, OnPanel". With no board states, the line is "No states loaded."
             string statusLine = "State " + _gameState.boardStateNumber + ", " + _overlayDrawer.placement;

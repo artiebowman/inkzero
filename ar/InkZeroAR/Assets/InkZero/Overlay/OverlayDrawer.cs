@@ -93,11 +93,19 @@ namespace InkZero.Overlay
         [Min(0.01f)]
         [SerializeField] private float _turnStepDegrees = 0.1f;
 
-        [Header("Panel turn")]
+        [Header("Panel slide, turn and scale")]
+        // How far one panel-slide press moves the panel, across the table or up and down.
+        // The Inspector can't set this below 0.1 mm, so a typed 0 can't make a panel-slide press do nothing.
+        [Min(0.1f)]
+        [SerializeField] private float _panelSlideStepMillimeters = 10f;
         // How far one panel-turn press turns the panel.
         // The Inspector can't set this below 0.1 degrees, so a typed 0 can't make a panel-turn press do nothing.
         [Min(0.1f)]
         [SerializeField] private float _panelTurnStepDegrees = 5f;
+        // How far one panel-scale press grows or shrinks the panel, as a percent of the width in Panel Size.
+        // The Inspector can't set this below 1 percent, so a typed 0 can't make a panel-scale press do nothing.
+        [Min(1f)]
+        [SerializeField] private float _panelScaleStepPercent = 5f;
 
         [Header("Corner spheres and marker marks")]
         [SerializeField] private GameObject _cornerSpherePrefab;
@@ -139,8 +147,18 @@ namespace InkZero.Overlay
         private int _turnPressCount;
         private int _pinCount;
         // How far the panel is turned, in degrees, clockwise seen from above. TurnPanel changes it.
-        // A reset leaves it as it is, since the angle belongs to the panel and not to the pin.
+        // ResetMatCorners leaves it as it is, since the angle belongs to the panel and not to the pin.
+        // ResetPanel sets it back to zero.
         private float _panelTurnDegrees;
+        // How far the panel has been slid from _panelOffsetMillimeters, in millimeters: across and down the sheet.
+        // SlidePanel changes it. ResetPanel sets it back to zero.
+        private Vector2 _panelSlideMillimeters;
+        // How far the panel has been slid up from _panelBottomHeightMillimeters, in millimeters.
+        // SlidePanel changes it. ResetPanel sets it back to zero.
+        private float _panelSlideUpMillimeters;
+        // How big the panel is drawn, as a percent of the width in _panelSizeMillimeters. 100 is the width as set.
+        // ScalePanel changes it. ResetPanel sets it back to 100.
+        private float _panelScalePercent = 100f;
 
         /// <summary>
         /// Start checks that OverlayDrawer's links, prefabs, pip icons and thumbnail settings are set when the app opens.
@@ -251,7 +269,9 @@ namespace InkZero.Overlay
                 + " | panel " + _panelSizeMillimeters.x + " x " + _panelSizeMillimeters.y
                 + " at " + _panelOffsetMillimeters.x + ", " + _panelOffsetMillimeters.y
                 + ", bottom " + _panelBottomHeightMillimeters
-                + ", panel turn step " + _panelTurnStepDegrees);
+                + ", panel turn step " + _panelTurnStepDegrees
+                + ", panel slide step " + _panelSlideStepMillimeters
+                + ", panel scale step " + _panelScaleStepPercent);
         }
 
         /// <summary>
@@ -295,19 +315,24 @@ namespace InkZero.Overlay
             _slidePressCount = 0;
             _turnPressCount = 0;
 
-            // 7. Tell CornerCollector to run ClearCorners, so the corner collector empties the corners
+            // 7. Show the guides again: turn _showSpheresAndMarks on, and tell AppStatusText to run ShowStatusText.
+            // A pin needs the "Pinch marker" lines, and the marker marks show how well the pin sits.
+            _showSpheresAndMarks = true;
+            _appStatusText.ShowStatusText();
+
+            // 8. Tell CornerCollector to run ClearCorners, so the corner collector empties the corners
             // it had taken.
             _cornerCollector.ClearCorners();
 
-            // 8. Mark placing the corner markers as started.
+            // 9. Mark placing the corner markers as started.
             // The function finishes at once. The corner collector reads isPinning each frame.
             isPinning = true;
 
-            // 9. Tell AppStatusText to run ShowStatusLine with "Pinch marker 1 of 4."
+            // 10. Tell AppStatusText to run ShowStatusLine with "Pinch marker 1 of 4."
             string line = "Pinch marker 1 of 4.";
             _appStatusText.ShowStatusLine(line);
 
-            // 10. Write a message to the log.
+            // 11. Write a message to the log.
             Debug.Log("OverlayDrawer: corners reset. " + line);
         }
 
@@ -577,13 +602,15 @@ namespace InkZero.Overlay
                 return;
             }
 
-            // 3. If the panel isn't showing, write a message to the log and stop.
+            // 3. If the panel isn't showing, tell AppStatusText to run ShowStatusLine with "the panel isn't showing.",
+            // write a message to the log and stop.
             // The panel shows when the mat is anchored and the condition is OnPanel or Hybrid.
             // The message is white, since a stray press isn't a fault.
             bool isPanelShowing = _isMatAnchored
                 && (placement == OverlayPlacement.OnPanel || placement == OverlayPlacement.Hybrid);
             if (!isPanelShowing)
             {
+                _appStatusText.ShowStatusLine("the panel isn't showing.");
                 Debug.Log("OverlayDrawer: TurnPanel did nothing, since the panel isn't showing.");
                 return;
             }
@@ -614,6 +641,248 @@ namespace InkZero.Overlay
             {
                 DrawOverlay(_keptOverlayRows, _keptGameCounts);
             }
+        }
+
+        /// <summary>
+        /// SlidePanel slides the panel one step across the table, or one step up or down.
+        /// </summary>
+        // Example: one "slide panel left" press moves the panel 10 mm to the player's left.
+        public void SlidePanel(string direction)
+        {
+            // 1. If the status text isn't linked, write a message to the log and stop.
+            if (_appStatusText == null)
+            {
+                Debug.LogError("OverlayDrawer: SlidePanel needs the status text linked.");
+                return;
+            }
+
+            // 2. If the direction isn't one of the six, write a message to the log and stop.
+            bool isDirection = direction == "slide panel left" || direction == "slide panel right"
+                || direction == "slide panel away" || direction == "slide panel closer"
+                || direction == "slide panel up" || direction == "slide panel down";
+            if (!isDirection)
+            {
+                Debug.LogError("OverlayDrawer: SlidePanel doesn't know the direction \"" + direction + "\".");
+                return;
+            }
+
+            // 3. If the panel isn't showing, tell AppStatusText to run ShowStatusLine with "the panel isn't showing.",
+            // write a message to the log and stop.
+            // The panel shows when the mat is anchored and the condition is OnPanel or Hybrid.
+            // The message is white, since a stray press isn't a fault.
+            bool isPanelShowing = _isMatAnchored
+                && (placement == OverlayPlacement.OnPanel || placement == OverlayPlacement.Hybrid);
+            if (!isPanelShowing)
+            {
+                _appStatusText.ShowStatusLine("the panel isn't showing.");
+                Debug.Log("OverlayDrawer: SlidePanel did nothing, since the panel isn't showing.");
+                return;
+            }
+
+            // 4. Add _panelSlideStepMillimeters to the panel's slide, or take it away, whichever way the direction says.
+            // The directions match NudgeMat's: left is toward marker 2, along the long edge, and away is toward marker 4,
+            // along the short edge.
+            if (direction == "slide panel left")
+            {
+                _panelSlideMillimeters.x += _panelSlideStepMillimeters;
+            }
+            else if (direction == "slide panel right")
+            {
+                _panelSlideMillimeters.x -= _panelSlideStepMillimeters;
+            }
+            else if (direction == "slide panel away")
+            {
+                _panelSlideMillimeters.y += _panelSlideStepMillimeters;
+            }
+            else if (direction == "slide panel closer")
+            {
+                _panelSlideMillimeters.y -= _panelSlideStepMillimeters;
+            }
+            else if (direction == "slide panel up")
+            {
+                _panelSlideUpMillimeters += _panelSlideStepMillimeters;
+            }
+            else
+            {
+                // Slide panel down.
+                _panelSlideUpMillimeters -= _panelSlideStepMillimeters;
+            }
+
+            // 5. Tell AppStatusText to run ShowStatusLine with where the panel is now, such as "panel at -180, 177.8, bottom 30."
+            // The three numbers are the values to type into Panel Offset and Panel Bottom Height to keep this place.
+            Vector2 panelPlaceMillimeters = _panelOffsetMillimeters + _panelSlideMillimeters;
+            float panelBottomMillimeters = _panelBottomHeightMillimeters + _panelSlideUpMillimeters;
+            string line = "panel at " + panelPlaceMillimeters.x + ", " + panelPlaceMillimeters.y
+                + ", bottom " + panelBottomMillimeters + ".";
+            _appStatusText.ShowStatusLine(line);
+
+            // 6. Write the PANEL SLIDE log line: the direction and where the panel is now, in millimeters.
+            // "slide panel " is twelve characters, so the direction starts at place 12.
+            Debug.Log("PANEL SLIDE " + direction.Substring(12)
+                + " | at " + panelPlaceMillimeters.x + ", " + panelPlaceMillimeters.y
+                + " | bottom " + panelBottomMillimeters);
+
+            // 7. If rows and counts are kept from the last DrawOverlay, run DrawOverlay with them,
+            // so the panel shows in its new place at once.
+            if (_keptOverlayRows != null && _keptGameCounts != null)
+            {
+                DrawOverlay(_keptOverlayRows, _keptGameCounts);
+            }
+        }
+
+        /// <summary>
+        /// ScalePanel makes the whole panel one step bigger or one step smaller.
+        /// </summary>
+        // Example: one "scale panel bigger" press grows a 104.4 mm wide panel to 109.6 mm, which is 105 percent.
+        public void ScalePanel(string direction)
+        {
+            // 1. If the status text isn't linked, write a message to the log and stop.
+            if (_appStatusText == null)
+            {
+                Debug.LogError("OverlayDrawer: ScalePanel needs the status text linked.");
+                return;
+            }
+
+            // 2. If the direction isn't one of the two, write a message to the log and stop.
+            bool isBigger = direction == "scale panel bigger";
+            bool isSmaller = direction == "scale panel smaller";
+            if (!isBigger && !isSmaller)
+            {
+                Debug.LogError("OverlayDrawer: ScalePanel doesn't know the direction \"" + direction + "\".");
+                return;
+            }
+
+            // 3. If the panel isn't showing, tell AppStatusText to run ShowStatusLine with "the panel isn't showing.",
+            // write a message to the log and stop.
+            // The panel shows when the mat is anchored and the condition is OnPanel or Hybrid.
+            // The message is white, since a stray press isn't a fault.
+            bool isPanelShowing = _isMatAnchored
+                && (placement == OverlayPlacement.OnPanel || placement == OverlayPlacement.Hybrid);
+            if (!isPanelShowing)
+            {
+                _appStatusText.ShowStatusLine("the panel isn't showing.");
+                Debug.Log("OverlayDrawer: ScalePanel did nothing, since the panel isn't showing.");
+                return;
+            }
+
+            // 4. Add _panelScaleStepPercent to _panelScalePercent for bigger, or take it away for smaller.
+            // A bigger press has no upper limit.
+            // If a smaller press would leave less than one step, tell AppStatusText to run ShowStatusLine
+            // with "the panel can't get smaller.", write a message to the log and stop.
+            string scaleDirectionWord = "bigger";
+            if (isBigger)
+            {
+                _panelScalePercent += _panelScaleStepPercent;
+            }
+            else
+            {
+                if (_panelScalePercent - _panelScaleStepPercent < _panelScaleStepPercent)
+                {
+                    _appStatusText.ShowStatusLine("the panel can't get smaller.");
+                    Debug.Log("OverlayDrawer: ScalePanel did nothing, since the panel is at its smallest size.");
+                    return;
+                }
+
+                _panelScalePercent -= _panelScaleStepPercent;
+                scaleDirectionWord = "smaller";
+            }
+
+            // 5. Tell AppStatusText to run ShowStatusLine with the panel's new width, such as "panel width 109.6 mm, 105 percent."
+            // The width is the value to type into Panel Size's X to keep this size. F1 shows one decimal place.
+            float panelWidthMillimeters = _panelSizeMillimeters.x * _panelScalePercent / 100f;
+            string line = "panel width " + panelWidthMillimeters.ToString("F1") + " mm, " + _panelScalePercent + " percent.";
+            _appStatusText.ShowStatusLine(line);
+
+            // 6. Write the PANEL SCALE log line: the direction, the panel's new width in millimeters, and the percent.
+            Debug.Log("PANEL SCALE " + scaleDirectionWord
+                + " | width " + panelWidthMillimeters.ToString("F1")
+                + " | percent " + _panelScalePercent);
+
+            // 7. If rows and counts are kept from the last DrawOverlay, run DrawOverlay with them,
+            // so the panel shows at its new size at once.
+            if (_keptOverlayRows != null && _keptGameCounts != null)
+            {
+                DrawOverlay(_keptOverlayRows, _keptGameCounts);
+            }
+        }
+
+        /// <summary>
+        /// ResetPanel moves the panel back to its Layout settings, with no slide, no turn and no scaling.
+        /// </summary>
+        // Example: a panel slid 30 mm left, turned 25 degrees and scaled to 110 percent goes back to Panel Offset,
+        // Panel Bottom Height, Panel Size and 0 degrees.
+        public void ResetPanel()
+        {
+            // 1. If the status text isn't linked, write a message to the log and stop.
+            if (_appStatusText == null)
+            {
+                Debug.LogError("OverlayDrawer: ResetPanel needs the status text linked.");
+                return;
+            }
+
+            // 2. Set the panel's slide, its slide up and its turn back to zero, and its scale back to 100 percent.
+            _panelSlideMillimeters = Vector2.zero;
+            _panelSlideUpMillimeters = 0f;
+            _panelTurnDegrees = 0f;
+            _panelScalePercent = 100f;
+
+            // 3. Tell AppStatusText to run ShowStatusLine with "panel reset."
+            _appStatusText.ShowStatusLine("panel reset.");
+
+            // 4. Write the PANEL RESET log line.
+            Debug.Log("PANEL RESET | at " + _panelOffsetMillimeters.x + ", " + _panelOffsetMillimeters.y
+                + " | bottom " + _panelBottomHeightMillimeters + " | angle 0"
+                + " | width " + _panelSizeMillimeters.x);
+
+            // 5. If rows and counts are kept from the last DrawOverlay, run DrawOverlay with them,
+            // so the panel shows in its starting place at once.
+            if (_keptOverlayRows != null && _keptGameCounts != null)
+            {
+                DrawOverlay(_keptOverlayRows, _keptGameCounts);
+            }
+        }
+
+        /// <summary>
+        /// SwitchGuides hides the corner spheres, the marker marks and the status text, or shows them again.
+        /// </summary>
+        // Example: the first press hides the four spheres, the four marks and the status text. The next press shows them again.
+        // "Guides" is the word for these three together, as in Photoshop and After Effects.
+        public void SwitchGuides()
+        {
+            // 1. If the status text isn't linked, write a message to the log and stop.
+            if (_appStatusText == null)
+            {
+                Debug.LogError("OverlayDrawer: SwitchGuides needs the status text linked.");
+                return;
+            }
+
+            // 2. Turn _showSpheresAndMarks off when it's on, and on when it's off.
+            _showSpheresAndMarks = !_showSpheresAndMarks;
+
+            // 3. Tell AppStatusText to run ShowStatusLine with "guides: hidden." or "guides: showing."
+            string showWord = "hidden";
+            if (_showSpheresAndMarks)
+            {
+                showWord = "showing";
+            }
+
+            _appStatusText.ShowStatusLine("guides: " + showWord + ".");
+
+            // 4. Tell AppStatusText to run ShowStatusText when the guides are showing, or HideStatusText when the guides are hidden.
+            if (_showSpheresAndMarks)
+            {
+                _appStatusText.ShowStatusText();
+            }
+            else
+            {
+                _appStatusText.HideStatusText();
+            }
+
+            // 5. Write the GUIDES log line.
+            Debug.Log("GUIDES " + showWord);
+
+            // 6. Run DrawSpheresAndMarks, which clears the spheres and marks and draws them again when the setting is on.
+            DrawSpheresAndMarks();
         }
 
         /// <summary>
@@ -1086,9 +1355,11 @@ namespace InkZero.Overlay
             }
 
             // 4. Run StandBesideMat with the panel, its bottom center and its width.
+            // The bottom center is _panelOffsetMillimeters plus _panelSlideMillimeters, the slide from SlidePanel.
+            // The width is the width in _panelSizeMillimeters times _panelScalePercent, the scale from ScalePanel.
             // If StandBesideMat gives back no, remove the panel and give back zero.
-            bool isStoodBesideMat = StandBesideMat(panelView.transform, _panelOffsetMillimeters,
-                _panelSizeMillimeters.x);
+            bool isStoodBesideMat = StandBesideMat(panelView.transform, _panelOffsetMillimeters + _panelSlideMillimeters,
+                _panelSizeMillimeters.x * _panelScalePercent / 100f);
             if (!isStoodBesideMat)
             {
                 Destroy(panelView.gameObject);
@@ -1150,15 +1421,18 @@ namespace InkZero.Overlay
 
             // 8. If the panel is taller than the height in _panelSizeMillimeters, write a message to the log
             // with both heights, in millimeters. The panel still draws.
+            // The height in _panelSizeMillimeters is scaled by _panelScalePercent, like the width,
+            // so a scaled panel is checked against a limit of the same scale.
             // The height is read only after Unity has laid out the rows, so the layout is rebuilt first.
             // The panel's height in millimeters is its height in canvas units, times its scale, times 1000.
             RectTransform panelRectTransform = panelView.transform as RectTransform;
             LayoutRebuilder.ForceRebuildLayoutImmediate(panelRectTransform);
             float panelHeightMillimeters = panelRectTransform.rect.height * panelRectTransform.localScale.y * 1000f;
-            if (panelHeightMillimeters > _panelSizeMillimeters.y)
+            float panelHeightLimitMillimeters = _panelSizeMillimeters.y * _panelScalePercent / 100f;
+            if (panelHeightMillimeters > panelHeightLimitMillimeters)
             {
                 Debug.Log("OverlayDrawer: the panel is " + panelHeightMillimeters + " mm tall, taller than "
-                    + _panelSizeMillimeters.y + " mm.");
+                    + panelHeightLimitMillimeters + " mm.");
             }
 
             // 9. Give back the panel row count.
@@ -1188,10 +1462,12 @@ namespace InkZero.Overlay
                 return false;
             }
 
-            // 3. Move the panel to the room point, raised by _panelBottomHeightMillimeters (divided by 1000, for meters).
+            // 3. Move the panel to the room point, raised by _panelBottomHeightMillimeters plus _panelSlideUpMillimeters
+            // (divided by 1000, for meters).
             // The panel's pivot is the middle of its bottom edge, so its bottom edge sits at that height
             // and the panel grows upward.
-            rectTransform.position = roomPoint + _roomUpDirection * (_panelBottomHeightMillimeters / 1000f);
+            rectTransform.position = roomPoint
+                + _roomUpDirection * ((_panelBottomHeightMillimeters + _panelSlideUpMillimeters) / 1000f);
 
             // 4. Turn the panel:
             // 4a. Turn it so it stands upright and faces the player's seat.
