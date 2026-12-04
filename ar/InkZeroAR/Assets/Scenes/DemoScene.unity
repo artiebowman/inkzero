@@ -372,6 +372,9 @@ MonoBehaviour:
   _countsStripPrefab: {fileID: 2147704537940749160, guid: 8c2ab9560de7e464da665c78dcfa0440, type: 3}
   _panelPrefab: {fileID: 6078329468395533053, guid: 6953ba038ca0e411eb716feb807300a0, type: 3}
   _panelRowPrefab: {fileID: 7229729580528796082, guid: 580e692a8112c425f9f4d293c2504958, type: 3}
+  _panelHeadingPrefab: {fileID: 7379188952076201800, guid: bcecb5ac655c1412d8a9ed0a4146bc18, type: 3}
+  _thumbnailFolder: Thumbnails
+  _thumbnailPlaceholder: {fileID: 0}
   _rowGapMillimeters: 5.5
   _playPositionSizeMillimeters: {x: 91, y: 91}
   _rowSizeMillimeters: {x: 71.5, y: 11.7}

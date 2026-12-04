@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using InkZero.GameData;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -48,6 +49,9 @@ namespace InkZero.Overlay
         [SerializeField] private PanelView _panelPrefab;
         // The panel row prefab is a wider copy of the row prefab, with the card's name and version added.
         [SerializeField] private PanelRowView _panelRowPrefab;
+        // The panel heading prefab is one TextMeshPro text. DrawPanel writes a card type's name in the text.
+        // Example: "Characters".
+        [SerializeField] private TextMeshProUGUI _panelHeadingPrefab;
         // The folder that holds the card images. The folder sits inside a folder named Resources.
         // Each image is named the card's full name. Example: "Darkwing Duck - Crime Fighter".
         [SerializeField] private string _thumbnailFolder = "Thumbnails";
@@ -205,6 +209,12 @@ namespace InkZero.Overlay
             if (_panelRowPrefab == null)
             {
                 Debug.LogError("OverlayDrawer: the panel row prefab isn't set.");
+            }
+
+            // DrawPanel leaves out the headings when the panel heading slot is empty, so the empty slot is named here.
+            if (_panelHeadingPrefab == null)
+            {
+                Debug.LogError("OverlayDrawer: the panel heading prefab isn't set.");
             }
 
             // 3c. Check the thumbnail placeholder slot.
@@ -1049,9 +1059,10 @@ namespace InkZero.Overlay
         }
 
         /// <summary>
-        /// DrawPanel draws the panel beside the mat, with the five counts at the top and one row for each card in the deck list.
+        /// DrawPanel draws the panel beside the mat, with the five counts at the top and one row for each card in the deck list,
+        /// grouped under card type headings.
         /// </summary>
-        // Example: state 1 draws 18 rows.
+        // Example: state 1 draws 18 rows under three headings, Characters, Actions and Songs.
         // DrawPanel gives back how many rows DrawPanel drew in the panel.
         private int DrawPanel(List<OverlayRow> overlayRows, GameCounts gameCounts)
         {
@@ -1088,13 +1099,32 @@ namespace InkZero.Overlay
             panelView.ShowCounts(gameCounts);
 
             // 6. Add the panel to _drawnObjects, so the next draw can clear it.
-            // The rows are made inside the panel, so the rows clear with the panel.
+            // The headings and rows are made inside the panel, so the headings and rows clear with the panel.
             _drawnObjects.Add(panelView.gameObject);
 
             // 7. For each row, in the order CountingEngine gave them:
             int panelRowCount = 0;
+
+            // The card type of the last heading made. The question mark lets lastHeadingCardType hold nothing,
+            // for the time before the first heading is made.
+            CardType? lastHeadingCardType = null;
             foreach (OverlayRow overlayRow in overlayRows)
             {
+                // 7a. If the heading slot is filled and the row's card type is new, make a heading from the heading prefab
+                // at the bottom of the panel's row column, and write the card type's name with an "s" added.
+                // Example: "Characters".
+                // A card type is new when no heading has been made yet, or when the card type differs from the last heading's type.
+                if (_panelHeadingPrefab != null && overlayRow != null && overlayRow.card != null)
+                {
+                    CardType cardType = overlayRow.card.cardType;
+                    if (lastHeadingCardType == null || cardType != lastHeadingCardType)
+                    {
+                        TextMeshProUGUI panelHeading = Instantiate(_panelHeadingPrefab, panelView.rowColumn);
+                        panelHeading.text = cardType + "s";
+                        lastHeadingCardType = cardType;
+                    }
+                }
+
                 // 7b. Make a panel row from the panel row prefab, at the bottom of the panel's row column.
                 // Instantiate with the row column makes the new row the row column's last child.
                 // The layout group on the row column stacks the rows from top to bottom.

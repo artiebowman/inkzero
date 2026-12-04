@@ -11,7 +11,7 @@ namespace InkZero.Overlay
     public class PanelView : MonoBehaviour
     {
         // The row column is the part of the panel under the counts, where the headings and rows stack.
-        // DrawPanel reads rowColumn to make each row inside the row column. No function changes rowColumn.
+        // DrawPanel reads rowColumn to make each heading and row inside the row column. No function changes rowColumn.
         public RectTransform rowColumn
         {
             get { return _rowColumn; }
