@@ -1,14 +1,15 @@
 using System.Collections.Generic;
 using InkZero.GameData;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace InkZero.Overlay
 {
     /// <summary>
     /// OverlayDrawer draws the overlay for each condition.
     /// </summary>
-    // The conditions are OnMat, OnPanel, Hybrid and None.
-    // OnMat draws the rows and the counts strip. OnPanel draws the side panel. Hybrid draws both. None draws nothing.
+    // The conditions are OnMat, OnPanel, Hybrid and NoOverlay.
+    // OnMat draws the rows and the counts strip. OnPanel draws the side panel. Hybrid draws both. NoOverlay draws nothing.
     // OverlayDrawer includes PinMat, which takes the four corner markers and anchors the overlay to the mat.
     public class OverlayDrawer : MonoBehaviour
     {
@@ -17,8 +18,8 @@ namespace InkZero.Overlay
         public bool isPinning { get; private set; }
 
         // The current condition. Other scripts can read placement. SetOverlayPlacement changes placement.
-        // The first value in OverlayPlacement is OnMat, so the starting value None is written out here.
-        public OverlayPlacement placement { get; private set; } = OverlayPlacement.None;
+        // The first value in OverlayPlacement is OnMat, so the starting value NoOverlay is written out here.
+        public OverlayPlacement placement { get; private set; } = OverlayPlacement.NoOverlay;
 
         // Each marker's center sits this many millimeters in from both edges.
         private const float MarkerInsetMillimeters = 15f;
@@ -43,6 +44,10 @@ namespace InkZero.Overlay
         // The six pip icons, in CardZone order: Inkwell, Discard, Deck, Hand, InPlay, Blank.
         [SerializeField] private Sprite[] _pipIcons;
         [SerializeField] private CountsStripView _countsStripPrefab;
+        // The panel prefab carries the counts at the top and the row column under them.
+        [SerializeField] private PanelView _panelPrefab;
+        // The panel row prefab is a wider copy of the row prefab, with the card's name and version added.
+        [SerializeField] private PanelRowView _panelRowPrefab;
 
         [Header("Layout")]
         // How far a row sits from its card's near edge, toward the player.
@@ -61,6 +66,14 @@ namespace InkZero.Overlay
         [SerializeField] private float _countsStripTiltDegrees = 0f;
         // How far the rows and the strip are drawn above the mat, so they don't flicker against the mat image.
         [SerializeField] private float _drawLiftMillimeters = 1f;
+        // The panel's width, and the tallest the panel should get before DrawPanel writes a line to the log.
+        // 104.4 mm is the panel's width in the mock-up. 355.6 mm is the mat sheet's depth.
+        [SerializeField] private Vector2 _panelSizeMillimeters = new Vector2(104.4f, 355.6f);
+        // The mat point under the middle of the panel's bottom edge, across and down from the sheet's top-left corner.
+        // Across is below 0 on the player's right. The starting point puts the panel beside the middle of the sheet.
+        [SerializeField] private Vector2 _panelOffsetMillimeters = new Vector2(-83f, 177.8f);
+        // How high the panel's bottom edge sits above the mat, so the panel floats a little above the table.
+        [SerializeField] private float _panelBottomHeightMillimeters = 30f;
 
         [Header("Nudge")]
         // The Inspector can't set this below 0.1 mm, so a typed 0 can't make a slide press do nothing.
@@ -99,7 +112,7 @@ namespace InkZero.Overlay
         private Vector3 _longEdgeDirection;
         private Vector3 _shortEdgeDirection;
         private Vector3 _roomUpDirection;
-        // The rows and the counts strip that DrawOverlay drew last time.
+        // The rows, the counts strip and the panel that DrawOverlay drew last time.
         private List<GameObject> _drawnObjects = new List<GameObject>();
         // The rows and counts DrawOverlay was last given. Both are empty until the first DrawOverlay.
         private List<OverlayRow> _keptOverlayRows;
@@ -140,7 +153,7 @@ namespace InkZero.Overlay
                 Debug.LogError("OverlayDrawer: the marker mark prefab isn't set.");
             }
 
-            // 3. Check the two prefab slots and the pip icons under "Looks".
+            // 3. Check the prefab slots and the pip icons under "Looks".
             // The drawing helpers stop with no log line when a slot is empty, so the empty slot is named here.
             if (_overlayRowPrefab == null)
             {
@@ -167,8 +180,19 @@ namespace InkZero.Overlay
                 }
             }
 
+            // 3c. Check the panel slots.
+            // DrawPanel stops with no log line when the panel or panel row slot is empty, so the empty slot is named here.
+            if (_panelPrefab == null)
+            {
+                Debug.LogError("OverlayDrawer: the panel prefab isn't set.");
+            }
+
+            if (_panelRowPrefab == null)
+            {
+                Debug.LogError("OverlayDrawer: the panel row prefab isn't set.");
+            }
+
             // 4. Write the SETTINGS line.
-            // The panel settings join this line when the panel is built.
             string showWord = "off";
             if (_showSpheresAndMarks)
             {
@@ -183,7 +207,10 @@ namespace InkZero.Overlay
                 + " | lift " + _drawLiftMillimeters
                 + " | background " + _rowBackgroundOpacity
                 + " | slide " + _slideStepMillimeters + " mm | turn " + _turnStepDegrees
-                + " | marks " + _sphereAndMarkSizeMillimeters + " mm, " + showWord);
+                + " | marks " + _sphereAndMarkSizeMillimeters + " mm, " + showWord
+                + " | panel " + _panelSizeMillimeters.x + " x " + _panelSizeMillimeters.y
+                + " at " + _panelOffsetMillimeters.x + ", " + _panelOffsetMillimeters.y
+                + ", bottom " + _panelBottomHeightMillimeters);
         }
 
         /// <summary>
@@ -488,7 +515,7 @@ namespace InkZero.Overlay
         }
 
         /// <summary>
-        /// SetOverlayPlacement switches the condition to OnMat, OnPanel, Hybrid or None.
+        /// SetOverlayPlacement switches the condition to OnMat, OnPanel, Hybrid or NoOverlay.
         /// </summary>
         // The next DrawOverlay uses the new condition.
         public void SetOverlayPlacement(OverlayPlacement newPlacement)
@@ -575,12 +602,13 @@ namespace InkZero.Overlay
                 }
             }
 
-            // 6. If the condition is OnPanel or Hybrid, draw the panel.
-            // The panel isn't built yet. The step writes one log line and goes on.
+            // 6. If the condition is OnPanel or Hybrid:
             int panelRowCount = 0;
             if (placement == OverlayPlacement.OnPanel || placement == OverlayPlacement.Hybrid)
             {
-                Debug.Log("OverlayDrawer: the panel isn't built yet.");
+                // 6a. Run DrawPanel with the rows and the counts.
+                // 6b. Keep the number DrawPanel gives back as the rows in the panel, for the DRAW line.
+                panelRowCount = DrawPanel(overlayRows, gameCounts);
             }
 
             // 7. Write the DRAW line: the condition, the rows drawn on the mat, the rows drawn in the panel,
@@ -922,6 +950,128 @@ namespace InkZero.Overlay
             float metersPerCanvasUnit = (sizeMillimeters.x / 1000f) / prefabWidth;
             float heightInCanvasUnits = (sizeMillimeters.y / 1000f) / metersPerCanvasUnit;
             rectTransform.sizeDelta = new Vector2(prefabWidth, heightInCanvasUnits);
+            rectTransform.localScale = Vector3.one * metersPerCanvasUnit;
+
+            // 6. Give back yes.
+            return true;
+        }
+
+        /// <summary>
+        /// DrawPanel draws the panel beside the mat, with the five counts at the top and one row for each card in the deck list.
+        /// </summary>
+        // Example: state 1 draws 18 rows.
+        // DrawPanel gives back how many rows DrawPanel drew in the panel.
+        private int DrawPanel(List<OverlayRow> overlayRows, GameCounts gameCounts)
+        {
+            // 1. If the panel prefab slot or the panel row prefab slot is empty, or the pip icons aren't set, give back zero.
+            // No log line, since Start has already named them.
+            if (_panelPrefab == null || _panelRowPrefab == null
+                || _pipIcons == null || _pipIcons.Length != PipIconCount)
+            {
+                return 0;
+            }
+
+            // 2. Make a panel from the panel prefab.
+            PanelView panelView = Instantiate(_panelPrefab);
+
+            // 3. If the panel's row column isn't linked, write a message to the log, remove the panel and give back zero.
+            if (panelView.rowColumn == null)
+            {
+                Debug.LogError("OverlayDrawer: the panel prefab has no row column linked.");
+                Destroy(panelView.gameObject);
+                return 0;
+            }
+
+            // 4. Run StandBesideMat with the panel, its bottom center and its width.
+            // If StandBesideMat gives back no, remove the panel and give back zero.
+            bool isStoodBesideMat = StandBesideMat(panelView.transform, _panelOffsetMillimeters,
+                _panelSizeMillimeters.x);
+            if (!isStoodBesideMat)
+            {
+                Destroy(panelView.gameObject);
+                return 0;
+            }
+
+            // 5. Tell PanelView to run ShowCounts with the counts.
+            panelView.ShowCounts(gameCounts);
+
+            // 6. Add the panel to _drawnObjects, so the next draw can clear it.
+            // The rows are made inside the panel, so the rows clear with the panel.
+            _drawnObjects.Add(panelView.gameObject);
+
+            // 7. For each row, in the order CountingEngine gave them:
+            int panelRowCount = 0;
+            foreach (OverlayRow overlayRow in overlayRows)
+            {
+                // 7b. Make a panel row from the panel row prefab, at the bottom of the panel's row column.
+                // Instantiate with the row column makes the new row the row column's last child.
+                // The layout group on the row column stacks the rows from top to bottom.
+                PanelRowView panelRowView = Instantiate(_panelRowPrefab, panelView.rowColumn);
+
+                // 7c. Tell PanelRowView to run ShowPanelRow with the row, the pip icons and the background opacity.
+                panelRowView.ShowPanelRow(overlayRow, _pipIcons, _rowBackgroundOpacity);
+
+                // 7f. Add one to the panel row count.
+                panelRowCount += 1;
+            }
+
+            // 8. If the panel is taller than the height in _panelSizeMillimeters, write a message to the log
+            // with both heights, in millimeters. The panel still draws.
+            // The height is read only after Unity has laid out the rows, so the layout is rebuilt first.
+            // The panel's height in millimeters is its height in canvas units, times its scale, times 1000.
+            RectTransform panelRectTransform = panelView.transform as RectTransform;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(panelRectTransform);
+            float panelHeightMillimeters = panelRectTransform.rect.height * panelRectTransform.localScale.y * 1000f;
+            if (panelHeightMillimeters > _panelSizeMillimeters.y)
+            {
+                Debug.Log("OverlayDrawer: the panel is " + panelHeightMillimeters + " mm tall, taller than "
+                    + _panelSizeMillimeters.y + " mm.");
+            }
+
+            // 9. Give back the panel row count.
+            return panelRowCount;
+        }
+
+        /// <summary>
+        /// StandBesideMat stands the panel upright beside the mat, facing the player's seat.
+        /// </summary>
+        // Example: the panel stands on the player's right, 30 mm above the table.
+        // StandBesideMat gives back yes when the panel was stood beside the mat.
+        private bool StandBesideMat(Transform drawnTransform, Vector2 bottomCenterMillimeters, float panelWidthMillimeters)
+        {
+            // 1. If the panel has no RectTransform, or its prefab has no width, write a message to the log and give back no.
+            RectTransform rectTransform = drawnTransform as RectTransform;
+            if (rectTransform == null || rectTransform.sizeDelta.x <= 0f)
+            {
+                Debug.LogError("OverlayDrawer: StandBesideMat needs a canvas prefab with a width.");
+                return false;
+            }
+
+            // 2. Run TryConvertMatToRoom with the bottom center. If TryConvertMatToRoom gives back no, give back no.
+            Vector3 roomPoint;
+            bool isConverted = TryConvertMatToRoom(bottomCenterMillimeters, out roomPoint);
+            if (!isConverted)
+            {
+                return false;
+            }
+
+            // 3. Move the panel to the room point, raised by _panelBottomHeightMillimeters (divided by 1000, for meters).
+            // The panel's pivot is the middle of its bottom edge, so its bottom edge sits at that height
+            // and the panel grows upward.
+            rectTransform.position = roomPoint + _roomUpDirection * (_panelBottomHeightMillimeters / 1000f);
+
+            // 4. Turn the panel so it stands upright and faces the player's seat.
+            // The panel's back points along the short edge, away from the player.
+            // The top of its text points along the room's up direction.
+            // The stored short edge is used, so the panel turns with the mat after a nudge. There's no tilt.
+            rectTransform.rotation = Quaternion.LookRotation(_shortEdgeDirection, _roomUpDirection);
+
+            // 5. Size the panel from the width.
+            // The prefab's own width, in canvas units, is scaled to the width handed in,
+            // so everything in the panel grows and shrinks together.
+            // The height is left to the prefab's layout, which grows with its rows.
+            float prefabWidth = rectTransform.sizeDelta.x;
+            float metersPerCanvasUnit = (panelWidthMillimeters / 1000f) / prefabWidth;
             rectTransform.localScale = Vector3.one * metersPerCanvasUnit;
 
             // 6. Give back yes.

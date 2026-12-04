@@ -174,7 +174,7 @@ namespace InkZero.Perception.BoardStates
                 if (button.actionName == "SwitchCondition")
                 {
                     // The switch-condition button sends the placement word for the next condition,
-                    // in the order OnMat, OnPanel, Hybrid, None, then back to OnMat.
+                    // in the order OnMat, OnPanel, Hybrid, NoOverlay, then back to OnMat.
                     if (_overlayDrawer == null)
                     {
                         Debug.LogError("LaptopController: the switch-condition button needs the overlay drawer linked.");
@@ -192,7 +192,7 @@ namespace InkZero.Perception.BoardStates
                     }
                     else if (_overlayDrawer.placement == OverlayPlacement.Hybrid)
                     {
-                        nextPlacement = OverlayPlacement.None;
+                        nextPlacement = OverlayPlacement.NoOverlay;
                     }
 
                     command = "placement " + nextPlacement;
@@ -259,7 +259,7 @@ namespace InkZero.Perception.BoardStates
             // "placement " is ten characters, so the condition's name starts at place 10.
             // Enum.IsDefined is true when the word is spelled exactly like one of the four names.
             // A number such as "1" isn't a name, so IsDefined turns the number away before Enum.TryParse reads it.
-            OverlayPlacement newPlacement = OverlayPlacement.None;
+            OverlayPlacement newPlacement = OverlayPlacement.NoOverlay;
             if (isPlacement && (command.Length <= 10
                 || !Enum.IsDefined(typeof(OverlayPlacement), command.Substring(10))
                 || !Enum.TryParse(command.Substring(10), out newPlacement)))
@@ -298,7 +298,7 @@ namespace InkZero.Perception.BoardStates
             Debug.Log("LaptopController: command \"" + command + "\"");
 
             // 3. If it's a placement word, tell OverlayDrawer to run SetOverlayPlacement
-            // with that condition: OnMat, OnPanel, Hybrid or None.
+            // with that condition: OnMat, OnPanel, Hybrid or NoOverlay.
             if (isPlacement)
             {
                 _overlayDrawer.SetOverlayPlacement(newPlacement);

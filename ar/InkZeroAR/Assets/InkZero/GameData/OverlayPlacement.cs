@@ -19,6 +19,6 @@ namespace InkZero.GameData
         Hybrid,
 
         // No overlay.
-        None
+        NoOverlay
     }
 }

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace InkZero.Overlay
 {
     /// <summary>
-    /// The status text is a small text panel that follows the player's head.
+    /// The status text is a small text box that follows the player's head.
     /// </summary>
     public class AppStatusText : MonoBehaviour
     {
@@ -13,7 +13,7 @@ namespace InkZero.Overlay
         [SerializeField] private TextMeshProUGUI _textComponent;
 
         [Header("Layout")]
-        // The Inspector can't set the limit below 1, so the panel keeps at least one line.
+        // The Inspector can't set the limit below 1, so the text box keeps at least one line.
         [Min(1)]
         [SerializeField] private int _maximumLines = 6;
 
@@ -22,7 +22,7 @@ namespace InkZero.Overlay
         private List<string> _linesShown = new List<string>();
 
         /// <summary>
-        /// ShowStatusLine adds one line of text to the bottom of the panel.
+        /// ShowStatusLine adds one line of text to the bottom of the text box.
         /// </summary>
         public void ShowStatusLine(string line)
         {
@@ -42,7 +42,7 @@ namespace InkZero.Overlay
             // 3. Add the line at the bottom.
             _linesShown.Add(line);
 
-            // 4. While there are more lines than the panel keeps, drop the oldest.
+            // 4. While there are more lines than the text box keeps, drop the oldest.
             // The loop is a while, not an if, so the list shrinks to the limit
             // when the limit is lowered while the app runs.
             while (_linesShown.Count > _maximumLines)
