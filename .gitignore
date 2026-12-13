@@ -7,9 +7,6 @@
 .idea/
 *.swp
 
-# Claude Code (session state stays local)
-.claude/
-
 # Python
 __pycache__/
 *.pyc
@@ -43,11 +40,8 @@ __pycache__/
 *.app
 crashlytics-build.properties
 
-# Study board-state media (video and caption files stay local)
-docs/study/board_states/transcripts/*
-!docs/study/board_states/transcripts/.gitkeep
-docs/study/board_states/clips/*
-!docs/study/board_states/clips/.gitkeep
+# Local study material (stays out of the repo)
+/docs/
 
 # Unity (editor temp folder and generated solution file)
 **/.utmp/
