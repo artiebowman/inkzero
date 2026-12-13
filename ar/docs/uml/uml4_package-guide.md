@@ -19,16 +19,16 @@ This is the plain-language companion to [uml4_package.png](uml4_package.png) (al
 
 ## One trip through the packages
 
-1. When the app opens, **Perception** loads the board states and fills GameData.
+1. When the app opens, **Perception** loads the boards and fills GameData.
 2. On each button press, Perception reads the button through Unity's Input System and turns the press into a command word.
-3. For a state word, Perception has GameData show another board state. For a condition word, Perception has the Overlay switch the condition.
+3. For a board word, Perception has GameData show another board. For a condition word, Perception has the Overlay switch the condition.
 4. Perception has the **Engine** build the overlay rows. The Engine reads GameData.
 5. Perception reads the five counts from GameData and has the **Overlay** draw the rows and counts. The Overlay uses `OverlayRow`, `OverlayPlacement`, `MatPosition`, `GameCounts`, `CardZone`, `CardType` and `Card` from GameData.
 6. For a reset, a nudge, a panel slide, turn, scale or reset, or the guides switch, Perception calls the Overlay directly. A reset clears the drawing. During a pin, the right trigger's "add corner" goes from Perception to the Overlay's `CornerCollector`. After the fourth corner, or after a nudge or a panel change, the Overlay redraws from the rows and counts it kept.
 
 ## The packages, in plain words
 
-- **Perception:** sense. Perception turns what is on the table into a board state.
+- **Perception:** sense. Perception turns what is on the table into a board.
   - **BoardStates:** what the demo uses now. `BoardStateLoader` reads the board-state file, and `LaptopController` takes the operator's button presses. Together they stand in for a camera. The laptop port, `ConnectLaptop`, is a stub.
   - **Recognition** *(future)*: a camera would do the same job, with no file.
 - **GameData:** the data every other package uses: `GameState`; `Card`, `BoardState`, `MatPosition`, `OverlayRow` and `GameCounts`; and the enumerations `CardZone`, `MatArea`, `CardType` and `OverlayPlacement`.

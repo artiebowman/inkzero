@@ -24,14 +24,14 @@ This is the plain-language companion to [uml1_usecase.png](uml1_usecase.png) (al
 - **Lock the buttons:** the left grip locks the reset, slide, turn and scale buttons, so a stray press changes nothing. A second press unlocks them.
 - **Hide the guides:** the operator holds the left thumbstick click for about 1 second. The corner spheres, the marker marks and the status text hide. The next hold shows them again, and so does a mat reset.
 - **Switch the condition:** each press moves to the next condition: on the mat (`OnMat`), the panel (`OnPanel`), both (`Hybrid`) and no overlay (`NoOverlay`), then back to `OnMat`. During a pin, the same trigger places a corner and leaves the condition unchanged.
-- **Switch the state:** the operator holds the button for about 1 second, and the overlay flips between state 0, the calibration state, and state 1, the tournament state.
+- **Switch the board:** the operator holds the button for about 1 second, and the overlay flips between the made-up test board and the tournament board.
 - **Send commands from the laptop** *(stub)*: `ConnectLaptop`, the laptop port stub, writes "LaptopController: ConnectLaptop isn't built for the demo." to the log. A built laptop port would take the same command words over the USB cable. The demo doesn't need one, since the buttons send the same words.
 
 ## The notes
 
-- The buttons send command words. Reset, switch state and the guides button are holds, so a stray press can't clear the corners, change the state shown or hide the guides.
+- The buttons send command words. Reset, switch board and the guides button are holds, so a stray press can't clear the corners, change the board shown or hide the guides.
 - During a pin, the right trigger places a corner at the controller's tip. Outside a pin, the same trigger switches the condition. A pinch also places a corner.
 - The right grip switches the slide, turn and reset buttons between the mat and the panel. The left grip locks and unlocks the reset, slide, turn and scale buttons. A mat reset shows the guides again.
-- The board states load when the app opens. The overlay lines up with a printed mat sheet: Sheet 10 for calibration, and Sheet 01 for state 1.
+- The boards load when the app opens. Both boards use the same 20 mat positions, so one printed mat sheet, Sheet 01, serves both. Sheet 10 is the same mat with millimeter scales.
 - Next and previous have no button. A test on the Mac sends them.
 - In live play, a camera would read the table in place of the board-state file.
