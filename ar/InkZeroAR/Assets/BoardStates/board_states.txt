@@ -2,7 +2,7 @@
 # One line per thing. The first word says the kind of line, and a bar splits the parts.
 
 # The 20 mat positions: name | area | mm across | mm down, from the sheet's top-left (trim) corner.
-# Numbers from make_mat_sheets.py.
+# Numbers match the mat sheet, ar/tools/mat_sheet.pdf.
 position play-1 | PlayArea | 20 | 33
 position play-2 | PlayArea | 123 | 33
 position play-3 | PlayArea | 226 | 33
