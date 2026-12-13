@@ -82,7 +82,7 @@ InkZero/
 - `switch guides`: tells `OverlayDrawer` to run `SwitchGuides`.
 - `add corner`: tells `CornerCollector` to run `AddCornerFromController`. The switch-condition button, the right trigger, sends it while a pin is under way.
 - `SlideUp`, `SlideDown`: the Input System actions for those two words, named the same as the words they send. On the keyboard, W is slide up and S is slide down.
-- `LaptopCommandTest`: a throwaway test script, beside `LaptopController`. Its `Update` sends "load 0", "load 1", "load 7", "next" and "previous" from the keys 0, 1, 7, N and P. Its one link, `_laptopController`, is to `LaptopController`.
+- `LaptopCommandTest`: a script for testing in the editor, beside `LaptopController`. Its `Update` sends "load 0", "load 1", "load 7", "next" and "previous" from the keys 0, 1, 7, N and P. Its one link, `_laptopController`, is to `LaptopController`.
 
 &#32;
 

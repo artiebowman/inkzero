@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 namespace InkZero.Perception.BoardStates
 {
     /// <summary>
-    /// LaptopCommandTest sends the load, next and previous words to LaptopController from the keyboard, as a throwaway test.
+    /// LaptopCommandTest sends the load, next and previous words to LaptopController from the keyboard, for testing in the editor.
     /// </summary>
     public class LaptopCommandTest : MonoBehaviour
     {
