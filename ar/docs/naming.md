@@ -247,9 +247,8 @@ The camera version of `Perception/BoardStates`: video in, a board state out. It 
 - `_textComponent`: its Inspector link to the text component on the canvas.
 - `_maximumLines`: how many lines it keeps, starting at 6 (an estimate).
 - `_linesShown`: private; the lines shown now.
-- `ShowStatusLine(line)`: adds a line at the bottom and drops the oldest past `_maximumLines`. `ResetMatCorners()`, `PinMat`, the nudge, `TurnPanel`, `SlidePanel`, `ScalePanel`, `ResetPanel`, `SwitchGuides`, the corner collector, `BoardStateLoader` and `LaptopController` send it lines, and so does a test script, `AppStatusTextTest`.
+- `ShowStatusLine(line)`: adds a line at the bottom and drops the oldest past `_maximumLines`. `ResetMatCorners()`, `PinMat`, the nudge, `TurnPanel`, `SlidePanel`, `ScalePanel`, `ResetPanel`, `SwitchGuides`, the corner collector, `BoardStateLoader` and `LaptopController` send it lines.
 - `HideStatusText()`, `ShowStatusText()`: switch the text component off, so the text box hides, and back on. `ShowStatusLine` still adds each new line while the text box is hidden. `SwitchGuides` runs both, and `ResetMatCorners()` runs `ShowStatusText`. The names pair with `ShowStatusLine`: "text" for the text box, "line" for one line in it.
-- `AppStatusTextTest`: a throwaway test script. Its `Update` sends "count " and a count to `ShowStatusLine` once a second. Its link is `_appStatusText`. Its setting `_secondsBetweenCounts` starts at 1 second, and its private fields `_countSoFar` and `_secondsSinceLastCount` keep the count and the time since the last one.
 
 **`OverlayRowView`**: sits on the row prefab and fills one row from one `OverlayRow`: the background's opacity, the chance text and the pips. `OverlayDrawer` runs it once for each row drawn. It's in Overlay. The name keeps `OverlayRow`, the data it shows, and adds "View" for the script that shows one.
 - `ShowRow(overlayRow, pipIcons, backgroundOpacity)`: its one function; fills the row from one `OverlayRow`, the six pip icons and the background opacity. `DrawRowInFrontOfCard` runs it once for each row drawn on the mat, and `ShowPanelRow` runs it once for each panel row.
