@@ -10,7 +10,9 @@ InkZero AR is meant as a free practice tool for casual play. It is not meant for
 
 *The four display conditions on a board from the 2026 North America Championship, seen through the headset from the player's seat: no overlay, on the mat, on a panel beside the mat, and a hybrid of the mat and the panel.*
 
-**Demo video:** [watch the demo (MP4, 1080p, about 5 minutes)](ar/docs/video/Bowman_InkZeroAR_demo.mp4)
+**Demo video** · [download the MP4 (1080p, 5:09)](ar/docs/video/Bowman_InkZeroAR_demo.mp4)
+
+https://github.com/user-attachments/assets/8bf5687e-7bee-4f38-9178-6bd6523ee42f
 
 ## Contributions
 
