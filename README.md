@@ -92,7 +92,7 @@ Artie Bowman, [M.S. in Artificial Intelligence](https://www.gvsu.edu/computing/a
 | Part | License |
 | --- | --- |
 | Code: the Unity project and its scripts | MIT ([LICENSE](LICENSE)) |
-| Documents: the paper, slides, figures, video, UML diagrams and the rest of `ar/docs/` | CC BY 4.0 ([LICENSE-docs.md](LICENSE-docs.md)) |
+| Documents: the paper, slides, figures, video, UML diagrams and the rest of `ar/docs/` | CC BY 4.0 ([ar/docs/LICENSE.md](ar/docs/LICENSE.md)) |
 | IBM Plex Sans fonts | SIL Open Font License ([OFL.txt](ar/InkZeroAR/Assets/Fonts/OFL.txt)) |
 
 Not covered by any of these:
