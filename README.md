@@ -10,7 +10,7 @@ InkZero AR is meant as a free practice tool for casual play. It is not meant for
 
 *The four display conditions on a board from the 2026 North America Championship, seen through the headset from the player's seat: no overlay, on the mat, on a panel beside the mat, and a hybrid of the mat and the panel.*
 
-**Demo video** · [download the MP4 (1080p, 5:09)](ar/docs/video/Bowman_InkZeroAR_demo.mp4)
+**Demo video** · [download the MP4 (1080p)](ar/docs/video/Bowman_InkZeroAR_demo.mp4)
 
 https://github.com/user-attachments/assets/8bf5687e-7bee-4f38-9178-6bd6523ee42f
 
@@ -34,7 +34,7 @@ https://github.com/user-attachments/assets/8bf5687e-7bee-4f38-9178-6bd6523ee42f
 - **The mat.** A printed 24 × 14 in mat sheet lies on the table. It has a crosshair marker at each of its four corners.
 - **Corner pin.** The player sets the orange dot in front of the right controller on each crosshair and pulls the trigger, much like a corner pin in video compositing. Two touches place the overlay on the mat, and all four set its height.
 - **Nudge.** If the overlay sits a little off, nudge controls slide, turn, raise and lower it on the mat or the panel. The panel can also scale.
-- **Boards.** Each board is the table at one moment, typed by hand into a board file. One is the tournament board, from a recorded championship game, and one is a made-up test board. The app loads the file at start, and controller buttons switch the board and the condition.
+- **Boards.** Each board is the table at one moment, typed by hand into a board file. One is the tournament board, from a recorded championship game, and one is a made-up test board. Typing the boards in ahead of time works as a Wizard of Oz–style stand-in for a future card-recognition system. The app loads the file at start, and controller buttons switch the board and the condition.
 - **Rows.** A counting engine tracks where each copy of a card is. Each card gets a row with one pip per copy, up to four, and the chance that the card is drawn next.
 
 ![The controller map for the left and right Meta Quest 3 controllers](ar/docs/paper/figures/fig10_controllers.jpg)
@@ -54,7 +54,7 @@ Before any study with players, I ran three checks on the build myself.
 ## Documents
 
 - Paper: [*InkZero AR: Where to Show Card Information on a Physical Card Table in Mixed Reality*](ar/docs/paper/Bowman_InkZeroAR.pdf) (PDF, 8 pages)
-- Demo video: [*InkZero AR* demo](ar/docs/video/Bowman_InkZeroAR_demo.mp4) (MP4, 1080p, about 5 minutes)
+- Demo video: [*InkZero AR* demo](ar/docs/video/Bowman_InkZeroAR_demo.mp4) (MP4, 1080p)
 - Slides: [class presentation](ar/docs/slides/Bowman_InkZeroAR_Slides.pdf) (PDF, 39 slides)
 - Proposal, November 2026: [PDF](ar/docs/proposal/proposal.pdf) and [Markdown](ar/docs/proposal/proposal.md). The plan changed after it, and the paper describes the final build.
 - UML diagrams and their guides: [ar/docs/uml](ar/docs/uml)
