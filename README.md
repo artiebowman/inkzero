@@ -12,7 +12,7 @@ InkZero AR is meant as a free practice tool for casual play. It is not meant for
 
 **Demo video** · [download the MP4 (1080p)](ar/docs/video/Bowman_InkZeroAR_demo.mp4)
 
-https://github.com/user-attachments/assets/8bf5687e-7bee-4f38-9178-6bd6523ee42f
+https://github.com/user-attachments/assets/f813e7f8-265b-43d4-a6a4-93cef49ebfd7
 
 ## Contributions
 
