@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" fill="#111" width="427" height="625" viewBox="925.0 8.0 427.0 625.0"><!-- plex-embed start --><style>
+@font-face{font-family:'IBM Plex Sans';font-weight:400;font-style:normal;src:url(data:font/woff2;base64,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) format('woff2')}
+@font-face{font-family:'IBM Plex Sans';font-weight:600;font-style:normal;src:url(data:font/woff2;base64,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) format('woff2')}
+text{font-family:'IBM Plex Sans',sans-serif}
+</style><!-- plex-embed end -->
+  <rect x="-10" width="1390" height="640" fill="#fff"/>
+  <defs>
+    <g id="inkfan5">
+      <rect x="0" y="0" width="28" height="38" fill="#c9c9c9" stroke="#111" stroke-width="1.2"/>
+      <rect x="12" y="0" width="28" height="38" fill="#c9c9c9" stroke="#111" stroke-width="1.2"/>
+      <rect x="24" y="0" width="28" height="38" fill="#c9c9c9" stroke="#111" stroke-width="1.2"/>
+      <rect x="36" y="0" width="28" height="38" fill="#c9c9c9" stroke="#111" stroke-width="1.2"/>
+      <rect x="48" y="0" width="28" height="38" fill="#c9c9c9" stroke="#111" stroke-width="1.2"/>
+    </g>
+    <g id="inkfan9">
+      <rect x="0" y="0" width="28" height="38" fill="#c9c9c9" stroke="#111" stroke-width="1.2"/>
+      <rect x="12" y="0" width="28" height="38" fill="#c9c9c9" stroke="#111" stroke-width="1.2"/>
+      <rect x="24" y="0" width="28" height="38" fill="#c9c9c9" stroke="#111" stroke-width="1.2"/>
+      <rect x="36" y="0" width="28" height="38" fill="#c9c9c9" stroke="#111" stroke-width="1.2"/>
+      <rect x="48" y="0" width="28" height="38" fill="#c9c9c9" stroke="#111" stroke-width="1.2"/>
+      <rect x="60" y="0" width="28" height="38" fill="#c9c9c9" stroke="#111" stroke-width="1.2"/>
+      <rect x="72" y="0" width="28" height="38" fill="#c9c9c9" stroke="#111" stroke-width="1.2"/>
+      <rect x="84" y="0" width="28" height="38" fill="#c9c9c9" stroke="#111" stroke-width="1.2"/>
+      <rect x="96" y="0" width="28" height="38" fill="#c9c9c9" stroke="#111" stroke-width="1.2"/>
+    </g>
+    <g id="person">
+      <circle cx="0" cy="-10" r="6" fill="none" stroke="#111" stroke-width="2"/>
+      <path d="M-11 8 Q0 -4 11 8" fill="none" stroke="#111" stroke-width="2"/>
+    </g>
+    <g id="headset">
+      <rect x="-30" y="0" width="60" height="22" rx="6" fill="#fff" stroke="#111" stroke-width="2"/>
+      <rect x="-22" y="5" width="18" height="12" rx="3" fill="#ddd"/>
+      <rect x="4" y="5" width="18" height="12" rx="3" fill="#ddd"/>
+    </g>
+    <g id="matbase">
+      <!-- opponent half -->
+      <rect x="20" y="52" width="300" height="210" fill="#f4f4f4" stroke="#111" stroke-width="2"/>
+      <!-- ink zone, far strip -->
+      <rect x="100" y="58" width="212" height="70" fill="none" stroke="#777" stroke-width="1.2" stroke-dasharray="5 4"/>
+      <use href="#inkfan9" x="144" y="64"/>
+      <text x="206" y="120" font-size="14" text-anchor="middle" fill="#555">inkwell, face-down</text>
+      <!-- deck/discard zone, pushed to the near edge -->
+      <rect x="26" y="118" width="66" height="138" fill="none" stroke="#777" stroke-width="1.2" stroke-dasharray="5 4"/>
+      <rect x="43" y="126" width="32" height="46" fill="#eee" stroke="#111" stroke-width="1.5"/>
+      <text x="59" y="184" font-size="13" text-anchor="middle">discard</text>
+      <rect x="43" y="190" width="32" height="44" fill="#ddd" stroke="#111" stroke-width="1.5"/>
+      <text x="59" y="248" font-size="13" text-anchor="middle">deck</text>
+      <!-- play zone, near strip -->
+      <rect x="100" y="136" width="212" height="120" fill="none" stroke="#777" stroke-width="1.2" stroke-dasharray="5 4"/>
+
+      <!-- player half, mirrored, faded, no labels -->
+      <rect x="20" y="272" width="300" height="210" fill="#f8f8f8" stroke="#b5b5b5" stroke-width="1.5"/>
+      <g opacity="0.12">
+        <rect x="120" y="296" width="40" height="56" fill="#888" stroke="#111" stroke-width="1.5"/>
+        <rect x="190" y="296" width="40" height="56" fill="#888" stroke="#111" stroke-width="1.5"/>
+        <rect x="265" y="282" width="32" height="46" fill="#888" stroke="#111" stroke-width="1.5"/>
+        <rect x="265" y="340" width="32" height="46" fill="#888" stroke="#111" stroke-width="1.5"/>
+        <use href="#inkfan5" x="120" y="426"/>
+      </g>
+      <rect x="28" y="278" width="212" height="120" fill="none" stroke="#999" stroke-width="1.2" stroke-dasharray="5 4"/>
+      <rect x="248" y="278" width="66" height="138" fill="none" stroke="#999" stroke-width="1.2" stroke-dasharray="5 4"/>
+      <rect x="28" y="406" width="212" height="70" fill="none" stroke="#999" stroke-width="1.2" stroke-dasharray="5 4"/>
+
+      <use href="#headset" x="170" y="500"/>
+      <text x="170" y="540" font-size="14" text-anchor="middle">player in headset</text>
+    </g>
+  </defs>
+
+  <!-- LEFT: on the cards -->
+  <g transform="translate(30,20)">
+    <text x="0" y="18" font-size="21" font-weight="600">A. On the mat</text>
+    <use href="#person" x="170" y="34"/><text x="192" y="46" font-size="14" fill="#555">opponent</text>
+    <use href="#matbase"/>
+    <g transform="translate(135,146)">
+      <rect width="40" height="56" fill="#e6e6e6" stroke="#111" stroke-width="1.5"/>
+      <text x="20" y="32" font-size="13" text-anchor="middle" fill="#888" transform="rotate(180 20 28)">card</text>
+      <rect x="-6" y="60" width="52" height="14" rx="3" fill="#fff" stroke="#111" stroke-width="1.5"/>
+      <circle cx="5" cy="67" r="3.5" fill="#111"/><circle cx="15" cy="67" r="3.5" fill="#111"/>
+      <circle cx="25" cy="67" r="3.5" fill="none" stroke="#999" stroke-dasharray="2 1.5"/><circle cx="35" cy="67" r="3.5" fill="none" stroke="#999" stroke-dasharray="2 1.5"/>
+      <text x="20" y="90" font-size="13" text-anchor="middle">4.5%</text>
+    </g>
+    <g transform="translate(210,146)">
+      <rect width="40" height="56" fill="#e6e6e6" stroke="#111" stroke-width="1.5"/>
+      <text x="20" y="32" font-size="13" text-anchor="middle" fill="#888" transform="rotate(180 20 28)">card</text>
+      <rect x="-6" y="60" width="52" height="14" rx="3" fill="#fff" stroke="#111" stroke-width="1.5"/>
+      <circle cx="5" cy="67" r="3.5" fill="#111"/>
+      <circle cx="15" cy="67" r="3.5" fill="none" stroke="#999" stroke-dasharray="2 1.5"/><circle cx="25" cy="67" r="3.5" fill="none" stroke="#999" stroke-dasharray="2 1.5"/><circle cx="35" cy="67" r="3.5" fill="none" stroke="#999" stroke-dasharray="2 1.5"/>
+      <text x="20" y="90" font-size="13" text-anchor="middle">6.8%</text>
+    </g>
+    <!-- counts strip, centered on the opponent’s mat -->
+    <g font-size="11.5" font-weight="600">
+      <rect x="22" y="254" width="296" height="16" rx="4" fill="#fff" stroke="#111" stroke-width="1.2"/>
+      <text x="52" y="266" text-anchor="middle">hand: 6</text>
+      <text x="111" y="266" text-anchor="middle">inkwell: 9</text>
+      <text x="170" y="266" text-anchor="middle">deck: 38</text>
+      <text x="229" y="266" text-anchor="middle">discard: 5</text>
+      <text x="290" y="266" text-anchor="middle">lore: 9</text>
+    </g>
+    <text x="170" y="580" font-size="13" text-anchor="middle" fill="#555">Rows drawn under the opponent’s cards in play, facing the player.</text>
+    <text x="170" y="596" font-size="13" text-anchor="middle" fill="#555">Counts in one strip on the opponent’s near edge.</text>
+  </g>
+
+  <!-- RIGHT: panel -->
+  <g transform="translate(480,20)">
+    <text x="0" y="18" font-size="21" font-weight="600">B. On a panel</text>
+    <use href="#person" x="170" y="34"/><text x="192" y="46" font-size="14" fill="#555">opponent</text>
+    <use href="#matbase"/>
+    <g transform="translate(135,146)">
+      <rect width="40" height="56" fill="#e6e6e6" stroke="#111" stroke-width="1.5"/>
+      <text x="20" y="32" font-size="13" text-anchor="middle" fill="#888" transform="rotate(180 20 28)">card</text>
+    </g>
+    <g transform="translate(210,146)">
+      <rect width="40" height="56" fill="#e6e6e6" stroke="#111" stroke-width="1.5"/>
+      <text x="20" y="32" font-size="13" text-anchor="middle" fill="#888" transform="rotate(180 20 28)">card</text>
+    </g>
+    <g transform="translate(335,60)">
+      <rect width="80" height="300" rx="4" fill="#fff" stroke="#111" stroke-width="2"/>
+      <text x="40" y="-7" font-size="14" text-anchor="middle">panel</text>
+      <g font-size="12" fill="#333">
+        <text x="8" y="15">hand: 6</text>
+        <text x="8" y="29">inkwell: 9</text>
+        <text x="8" y="43">deck: 38</text>
+        <text x="8" y="57">discard: 5</text>
+        <text x="8" y="71">lore: 9</text>
+        <line x1="4" y1="78" x2="76" y2="78" stroke="#bbb"/>
+      </g>
+      <g font-size="12" transform="translate(0,72)">
+        <g transform="translate(6,10)"><rect width="10" height="14" fill="#ccc"/><circle cx="16" cy="7" r="2.5" fill="#111"/><circle cx="22" cy="7" r="2.5" fill="#111"/><circle cx="28" cy="7" r="2.5" fill="none" stroke="#999"/><circle cx="34" cy="7" r="2.5" fill="none" stroke="#999"/><text x="70" y="11" text-anchor="end">4.5%</text></g>
+        <g transform="translate(6,30)"><rect width="10" height="14" fill="#ccc"/><circle cx="16" cy="7" r="2.5" fill="#111"/><circle cx="22" cy="7" r="2.5" fill="none" stroke="#999"/><circle cx="28" cy="7" r="2.5" fill="none" stroke="#999"/><circle cx="34" cy="7" r="2.5" fill="none" stroke="#999"/><text x="70" y="11" text-anchor="end">6.8%</text></g>
+        <g transform="translate(6,50)"><rect width="10" height="14" fill="#ccc"/><circle cx="16" cy="7" r="2.5" fill="none" stroke="#999"/><circle cx="22" cy="7" r="2.5" fill="none" stroke="#999"/><circle cx="28" cy="7" r="2.5" fill="none" stroke="#999"/><circle cx="34" cy="7" r="2.5" fill="none" stroke="#999"/><text x="70" y="11" text-anchor="end">9.1%</text></g>
+        <g transform="translate(6,70)"><rect width="10" height="14" fill="#ccc"/><circle cx="16" cy="7" r="2.5" fill="#111"/><circle cx="22" cy="7" r="2.5" fill="#111"/><circle cx="28" cy="7" r="2.5" fill="#111"/><circle cx="34" cy="7" r="2.5" fill="none" stroke="#999"/><text x="70" y="11" text-anchor="end">2.3%</text></g>
+        <text x="35" y="100" text-anchor="middle" fill="#777">…</text>
+        <text x="7" y="172" text-anchor="start" fill="#555" font-size="12">one row</text>
+        <text x="7" y="186" text-anchor="start" fill="#555" font-size="12">per card,</text>
+        <text x="7" y="200" text-anchor="start" fill="#555" font-size="12">by card type,</text>
+        <text x="7" y="214" text-anchor="start" fill="#555" font-size="12">then ink cost</text>
+      </g>
+    </g>
+    <text x="170" y="580" font-size="13" text-anchor="middle" fill="#555">Rows and counts moved off the cards and the mat</text>
+    <text x="170" y="596" font-size="13" text-anchor="middle" fill="#555">into one fixed panel beside the mat.</text>
+  </g>
+
+  <!-- C: hybrid -->
+  <g transform="translate(930,20)">
+    <text x="0" y="18" font-size="21" font-weight="600">C. Hybrid</text>
+    <use href="#person" x="170" y="34"/><text x="192" y="46" font-size="14" fill="#555">opponent</text>
+    <use href="#matbase"/>
+    <g transform="translate(135,146)">
+      <rect width="40" height="56" fill="#e6e6e6" stroke="#111" stroke-width="1.5"/>
+      <text x="20" y="32" font-size="13" text-anchor="middle" fill="#888" transform="rotate(180 20 28)">card</text>
+      <rect x="-6" y="60" width="52" height="14" rx="3" fill="#fff" stroke="#111" stroke-width="1.5"/>
+      <circle cx="5" cy="67" r="3.5" fill="#111"/><circle cx="15" cy="67" r="3.5" fill="#111"/>
+      <circle cx="25" cy="67" r="3.5" fill="none" stroke="#999" stroke-dasharray="2 1.5"/><circle cx="35" cy="67" r="3.5" fill="none" stroke="#999" stroke-dasharray="2 1.5"/>
+      <text x="20" y="90" font-size="13" text-anchor="middle">4.5%</text>
+    </g>
+    <g transform="translate(210,146)">
+      <rect width="40" height="56" fill="#e6e6e6" stroke="#111" stroke-width="1.5"/>
+      <text x="20" y="32" font-size="13" text-anchor="middle" fill="#888" transform="rotate(180 20 28)">card</text>
+      <rect x="-6" y="60" width="52" height="14" rx="3" fill="#fff" stroke="#111" stroke-width="1.5"/>
+      <circle cx="5" cy="67" r="3.5" fill="#111"/>
+      <circle cx="15" cy="67" r="3.5" fill="none" stroke="#999" stroke-dasharray="2 1.5"/><circle cx="25" cy="67" r="3.5" fill="none" stroke="#999" stroke-dasharray="2 1.5"/><circle cx="35" cy="67" r="3.5" fill="none" stroke="#999" stroke-dasharray="2 1.5"/>
+      <text x="20" y="90" font-size="13" text-anchor="middle">6.8%</text>
+    </g>
+    <!-- counts strip, centered on the opponent’s mat -->
+    <g font-size="11.5" font-weight="600">
+      <rect x="22" y="254" width="296" height="16" rx="4" fill="#fff" stroke="#111" stroke-width="1.2"/>
+      <text x="52" y="266" text-anchor="middle">hand: 6</text>
+      <text x="111" y="266" text-anchor="middle">inkwell: 9</text>
+      <text x="170" y="266" text-anchor="middle">deck: 38</text>
+      <text x="229" y="266" text-anchor="middle">discard: 5</text>
+      <text x="290" y="266" text-anchor="middle">lore: 9</text>
+    </g>
+    <g transform="translate(335,60)">
+      <rect width="80" height="300" rx="4" fill="#fff" stroke="#111" stroke-width="2"/>
+      <text x="40" y="-7" font-size="14" text-anchor="middle">panel</text>
+      <g font-size="12" fill="#333">
+        <text x="8" y="15">hand: 6</text>
+        <text x="8" y="29">inkwell: 9</text>
+        <text x="8" y="43">deck: 38</text>
+        <text x="8" y="57">discard: 5</text>
+        <text x="8" y="71">lore: 9</text>
+        <line x1="4" y1="78" x2="76" y2="78" stroke="#bbb"/>
+      </g>
+      <g font-size="12" transform="translate(0,72)">
+        <g transform="translate(6,10)"><rect width="10" height="14" fill="#ccc"/><circle cx="16" cy="7" r="2.5" fill="#111"/><circle cx="22" cy="7" r="2.5" fill="#111"/><circle cx="28" cy="7" r="2.5" fill="none" stroke="#999"/><circle cx="34" cy="7" r="2.5" fill="none" stroke="#999"/><text x="70" y="11" text-anchor="end">4.5%</text></g>
+        <g transform="translate(6,30)"><rect width="10" height="14" fill="#ccc"/><circle cx="16" cy="7" r="2.5" fill="#111"/><circle cx="22" cy="7" r="2.5" fill="none" stroke="#999"/><circle cx="28" cy="7" r="2.5" fill="none" stroke="#999"/><circle cx="34" cy="7" r="2.5" fill="none" stroke="#999"/><text x="70" y="11" text-anchor="end">6.8%</text></g>
+        <g transform="translate(6,50)"><rect width="10" height="14" fill="#ccc"/><circle cx="16" cy="7" r="2.5" fill="none" stroke="#999"/><circle cx="22" cy="7" r="2.5" fill="none" stroke="#999"/><circle cx="28" cy="7" r="2.5" fill="none" stroke="#999"/><circle cx="34" cy="7" r="2.5" fill="none" stroke="#999"/><text x="70" y="11" text-anchor="end">9.1%</text></g>
+        <g transform="translate(6,70)"><rect width="10" height="14" fill="#ccc"/><circle cx="16" cy="7" r="2.5" fill="#111"/><circle cx="22" cy="7" r="2.5" fill="#111"/><circle cx="28" cy="7" r="2.5" fill="#111"/><circle cx="34" cy="7" r="2.5" fill="none" stroke="#999"/><text x="70" y="11" text-anchor="end">2.3%</text></g>
+        <text x="35" y="100" text-anchor="middle" fill="#777">…</text>
+        <text x="7" y="172" text-anchor="start" fill="#555" font-size="12">one row</text>
+        <text x="7" y="186" text-anchor="start" fill="#555" font-size="12">per card,</text>
+        <text x="7" y="200" text-anchor="start" fill="#555" font-size="12">by card type,</text>
+        <text x="7" y="214" text-anchor="start" fill="#555" font-size="12">then ink cost</text>
+      </g>
+    </g>
+    <text x="170" y="580" font-size="13" text-anchor="middle" fill="#555">Both together: rows and counts on the mat,</text>
+    <text x="170" y="596" font-size="13" text-anchor="middle" fill="#555">plus the full panel beside the mat.</text>
+  </g>
+</svg>
